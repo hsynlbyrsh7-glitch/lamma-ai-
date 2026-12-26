@@ -1,0 +1,342 @@
+{
+  "entities": {
+    "AdminGate": {
+      "title": "AdminGate",
+      "description": "Trusted owner/admin marker document provisioned strictly via Firebase Console or Admin SDK.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "description": "Optional role label (e.g. owner)." },
+        "grantedAt": { "type": "string", "format": "date-time", "description": "Provisioning timestamp." }
+      }
+    },
+    "SystemConfig": {
+      "title": "SystemConfig",
+      "description": "Owner-managed global runtime configuration readable by signed-in users.",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "description": "Config key name." },
+        "value": { "type": "string", "description": "Config value string." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["key", "value", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account settings and AI dialect preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching the document ID." },
+        "displayName": { "type": "string", "description": "User display name from Google Sign-In." },
+        "email": { "type": "string", "description": "Optional user email from Google Sign-In." },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL from Google Sign-In." },
+        "preferredDialect": {
+          "type": "string",
+          "enum": ["LIBYAN", "MODERN_STANDARD", "BALANCED"],
+          "description": "Preferred Arabic response style."
+        },
+        "voiceEnabled": { "type": "boolean", "description": "Whether spoken AI replies are enabled by default." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "preferredDialect", "voiceEnabled", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "AI chat thread scoped to an authenticated user and selected agent.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "agentId": {
+          "type": "string",
+          "enum": ["assistant", "orchestrator", "agents", "research", "developer", "designer", "creative", "marketing", "video", "analyst"]
+        },
+        "dialect": { "type": "string", "enum": ["LIBYAN", "MODERN_STANDARD", "BALANCED"] },
+        "lastMessagePreview": { "type": "string" },
+        "messageCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "agentId", "dialect", "lastMessagePreview", "messageCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Single immutable message inside a user conversation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "conversationId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "text": { "type": "string" },
+        "agentId": {
+          "type": "string",
+          "enum": ["assistant", "orchestrator", "agents", "research", "developer", "designer", "creative", "marketing", "video", "analyst"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "conversationId", "role", "text", "agentId", "createdAt"]
+    },
+    "MemoryItem": {
+      "title": "MemoryItem",
+      "description": "Long-term LAMMA_BRAIN smart memory fact saved by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "category": {
+          "type": "string",
+          "enum": ["PERSONAL", "WORK", "PREFERENCE", "PROJECT", "DECISION", "TASK_RESULT", "AGENT_MEMORY", "NOTE"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "content", "category", "createdAt", "updatedAt"]
+    },
+    "AgentTeam": {
+      "title": "AgentTeam",
+      "description": "Custom multi-agent team definition owned by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "roleId": { "type": "string" },
+              "nameAr": { "type": "string" },
+              "instructions": { "type": "string" }
+            }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "description", "members", "createdAt", "updatedAt"]
+    },
+    "ProjectRecord": {
+      "title": "ProjectRecord",
+      "description": "Saved project metadata including imported APK/ZIP inspection reports.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "projectType": { "type": "string", "enum": ["GENERAL", "APK_IMPORT", "CONTENT", "RESEARCH", "AGENT_TEAM"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "REVIEWED", "ARCHIVED"] },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "projectType", "status", "summary", "createdAt", "updatedAt"]
+    },
+    "ResearchItem": {
+      "title": "ResearchItem",
+      "description": "Saved webpage summary, image analysis, or comparison record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "summary": { "type": "string" },
+        "sourceType": { "type": "string", "enum": ["URL_SUMMARY", "IMAGE_ANALYSIS", "COMPARISON", "NOTE"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "url", "summary", "sourceType", "createdAt"]
+    },
+    "ContentItem": {
+      "title": "ContentItem",
+      "description": "Generated script, ad copy, storyboard, voiceover, or image/video prompt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "contentType": { "type": "string", "enum": ["SCRIPT", "AD_COPY", "STORYBOARD", "VOICEOVER", "IMAGE_PROMPT", "VIDEO_PROMPT"] },
+        "body": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "contentType", "body", "createdAt", "updatedAt"]
+    },
+    "SocialDraft": {
+      "title": "SocialDraft",
+      "description": "Social media post draft and local scheduling state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "platform": { "type": "string", "enum": ["FACEBOOK", "INSTAGRAM", "TIKTOK", "YOUTUBE", "TELEGRAM"] },
+        "title": { "type": "string" },
+        "caption": { "type": "string" },
+        "mediaNote": { "type": "string" },
+        "status": { "type": "string", "enum": ["DRAFT", "SCHEDULED_LOCAL", "SHARED", "NEEDS_API"] },
+        "scheduledAtLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "platform", "title", "caption", "mediaNote", "status", "scheduledAtLabel", "createdAt", "updatedAt"]
+    },
+    "LammaTask": {
+      "title": "LammaTask",
+      "description": "Tracked AI plan, agent team run, or WorkManager background task.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "kind": { "type": "string", "enum": ["AI_PLAN", "AGENT_RUN", "CONTENT", "RESEARCH", "BACKGROUND", "OWNER_CMD"] },
+        "status": { "type": "string", "enum": ["PENDING", "RUNNING", "DONE", "FAILED", "CANCELLED"] },
+        "progress": { "type": "integer" },
+        "resultSummary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "kind", "status", "progress", "resultSummary", "createdAt", "updatedAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Immutable per-user operation log for Owner Brain and Social/Task auditing.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "action": { "type": "string" },
+        "section": { "type": "string" },
+        "status": { "type": "string", "enum": ["OK", "WARN", "ERROR", "PENDING_APPROVAL"] },
+        "detail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "action", "section", "status", "detail", "createdAt"]
+    },
+    "SocialConnection": {
+      "title": "SocialConnection",
+      "description": "Owner-only official OAuth/permissions state for a social platform (no passwords or secrets).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "platform": { "type": "string", "enum": ["FACEBOOK", "INSTAGRAM", "TIKTOK", "YOUTUBE", "TELEGRAM"] },
+        "connectionStatus": { "type": "string", "enum": ["DISCONNECTED", "NEEDS_OAUTH_SETUP", "CHECKING", "CONNECTED", "ERROR"] },
+        "accountLabel": { "type": "string" },
+        "requiredPermissions": { "type": "array", "items": { "type": "string" } },
+        "grantedPermissions": { "type": "array", "items": { "type": "string" } },
+        "missingPermissions": { "type": "array", "items": { "type": "string" } },
+        "lastError": { "type": "string" },
+        "lastCheckedAtLabel": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "platform", "connectionStatus", "accountLabel", "requiredPermissions", "grantedPermissions", "missingPermissions", "lastError", "lastCheckedAtLabel", "updatedAt"]
+    },
+    "ServiceControl": {
+      "title": "ServiceControl",
+      "description": "Owner-only runtime state and diagnostics for a LAMMA AI service/section.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "serviceId": { "type": "string" },
+        "serviceNameAr": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "runtimeState": { "type": "string", "enum": ["WORKING", "STOPPED", "NEEDS_SETUP", "TEST_FAILED", "UNAVAILABLE"] },
+        "connectionState": { "type": "string" },
+        "permissionState": { "type": "string" },
+        "testState": { "type": "string", "enum": ["UNTESTED", "PASSED", "FAILED", "SKIPPED"] },
+        "lastCheckedAtLabel": { "type": "string" },
+        "lastError": { "type": "string" },
+        "reasonNotActive": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "serviceId", "serviceNameAr", "enabled", "runtimeState", "connectionState", "permissionState", "testState", "lastCheckedAtLabel", "lastError", "reasonNotActive", "updatedAt"]
+    },
+    "TaskReport": {
+      "title": "TaskReport",
+      "description": "Immutable deterministic performance evaluation report for an executed task.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "taskName": { "type": "string" },
+        "taskType": { "type": "string", "enum": ["RESEARCH", "SOCIAL_POST", "PROJECT", "AGENT_TEAM", "FILE_ANALYSIS", "COMMAND", "ADMIN", "OTHER"] },
+        "section": { "type": "string" },
+        "agentId": { "type": "string" },
+        "durationMs": { "type": "integer" },
+        "status": { "type": "string", "enum": ["DONE", "PARTIAL", "FAILED", "CANCELLED"] },
+        "qualityScore": { "type": "integer" },
+        "accuracyScore": { "type": "integer" },
+        "completionScore": { "type": "integer" },
+        "finalGrade": { "type": "string", "enum": ["EXCELLENT", "VERY_GOOD", "GOOD", "NEEDS_IMPROVEMENT", "FAILED"] },
+        "errorsText": { "type": "string" },
+        "sourcesText": { "type": "string" },
+        "toolsUsedText": { "type": "string" },
+        "completedWork": { "type": "string" },
+        "incompleteWork": { "type": "string" },
+        "suggestions": { "type": "string" },
+        "dateLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "taskName", "taskType", "section", "agentId", "durationMs", "status", "qualityScore", "accuracyScore", "completionScore", "finalGrade", "errorsText", "sourcesText", "toolsUsedText", "completedWork", "incompleteWork", "suggestions", "dateLabel", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminGate" },
+      "description": "Read-only owner gate for the matching authenticated UID."
+    },
+    "/system_config/{configId}": {
+      "schema": { "$ref": "#/entities/SystemConfig" },
+      "description": "Global config readable by signed-in users, writable only by verified admins."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and LAMMA AI preferences."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Private user chat conversations."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Immutable messages belonging to a user conversation."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryItem" },
+      "description": "Private LAMMA_BRAIN long-term memory facts."
+    },
+    "/users/{userId}/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/AgentTeam" },
+      "description": "Custom user-defined multi-agent teams."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectRecord" },
+      "description": "Saved projects and imported APK inspection reports."
+    },
+    "/users/{userId}/research/{researchId}": {
+      "schema": { "$ref": "#/entities/ResearchItem" },
+      "description": "Saved research summaries and image analyses."
+    },
+    "/users/{userId}/content_items/{itemId}": {
+      "schema": { "$ref": "#/entities/ContentItem" },
+      "description": "Saved content studio scripts, prompts, and storyboards."
+    },
+    "/users/{userId}/social_drafts/{draftId}": {
+      "schema": { "$ref": "#/entities/SocialDraft" },
+      "description": "Saved social media drafts and local schedule items."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/LammaTask" },
+      "description": "Tracked AI plans, multi-agent runs, and background tasks."
+    },
+    "/users/{userId}/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Immutable user operation audit trail."
+    },
+    "/users/{userId}/social_connections/{platformId}": {
+      "schema": { "$ref": "#/entities/SocialConnection" },
+      "description": "Owner-only social platform OAuth/permissions diagnostics."
+    },
+    "/users/{userId}/service_controls/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceControl" },
+      "description": "Owner-only service control center states."
+    },
+    "/users/{userId}/task_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/TaskReport" },
+      "description": "Immutable deterministic task performance reports."
+    }
+  }
+}

@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">LAMMA AI</string>
+    <string name="brand_slogan_primary">ذكاء اصطناعي بلا حدود...</string>
+    <string name="brand_slogan_secondary">معك في كل خطوة</string>
+    <string name="brand_future_tagline">المستقبل بين يديك</string>
+    <string name="auth_welcome_greeting">أهلاً بيكم، استمتع بذكاء غير محدود</string>
+    <string name="sign_in_google">تسجيل الدخول عبر Google</string>
+    <string name="sign_in_subtitle">حساب Google فقط لحماية بياناتك ومحادثاتك وذاكرتك الذكية بأمان.</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_chat">المساعد</string>
+    <string name="nav_agents">الوكلاء</string>
+    <string name="nav_memory">الذاكرة</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="nav_account">الحساب</string>
+    <string name="cd_lamma_logo">شعار LAMMA AI الرسمي</string>
+    <string name="cd_lamma_brain">شخصية العقل الرقمي لمساعد LAMMA AI</string>
+    <string name="cd_send_message">إرسال الرسالة</string>
+    <string name="cd_voice_input">إدخال صوتي</string>
+    <string name="cd_attach_image">إرفاق صورة</string>
+    <string name="cd_share_message">مشاركة الرد</string>
+    <string name="cd_copy_message">نسخ الرد</string>
+    <string name="cd_speak_message">قراءة الرد صوتياً</string>
+    <string name="cd_save_memory">حفظ في الذاكرة الذكية</string>
+    <string name="cd_new_chat">محادثة جديدة</string>
+    <string name="cd_back">رجوع</string>
+    <string name="app_tagline">ذكاء اصطناعي بلا حدود... معك في كل خطوة</string>
+    <string name="cd_user_avatar">صورة حساب المستخدم</string>
+    <string name="cd_open_settings">فتح الإعدادات والحساب</string>
+</resources>

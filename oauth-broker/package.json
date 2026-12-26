@@ -1,0 +1,16 @@
+{
+  "name": "lamma-oauth-broker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-hosted Cloudflare Workers OAuth Broker for LAMMA AI (Facebook, Instagram, TikTok). NOT deployed by default.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "dev": "wrangler dev",
+    "deploy:manual-only": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250129.0",
+    "typescript": "^5.7.3",
+    "wrangler": "^3.107.3"
+  }
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path
+        name="lamma_backups"
+        path="lamma_backups/" />
+    <files-path
+        name="social_studio"
+        path="social_studio/" />
+</paths>

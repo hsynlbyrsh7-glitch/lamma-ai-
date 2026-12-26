@@ -1,0 +1,6 @@
+{
+  "name": "LAMMA AI",
+  "description": "مساعد ذكاء اصطناعي عربي وليبي بتصميم أسود وبنفسجي نيون مع تسجيل دخول Google وذاكرة ذكية وفريق وكلاء.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
