@@ -1,4 +1,4 @@
-name = "lamma-oauth-broker"
+name = "lamma-oauth"
 main = "src/index.ts"
 compatibility_date = "2025-01-15"
 
