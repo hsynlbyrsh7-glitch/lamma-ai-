@@ -122,7 +122,7 @@ jobs:
             echo "::error::Missing required GitHub Secret: GOOGLE_SERVICES_JSON_BASE64 (Settings -> Secrets and variables -> Actions)."
             exit 1
           fi
-
+          export GOOGLE_SERVICES_JSON_BASE64
           GS_PATH="${GS_PATH}" python3 - <<'PY'
           import base64, json, os, sys
 
