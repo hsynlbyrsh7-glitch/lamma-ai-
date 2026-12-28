@@ -86,7 +86,7 @@ class OwnerUniversalRunner(
                 val page = UrlFetcher.fetchPage(step.argument).getOrElse {
                     return ToolRunOutcome(step.toolName, false, "تعذر قراءة الرابط: ${it.localizedMessage}")
                 }
-                val summary = aiService.summarizePage(page, "لخّص أهم النقاط للمالك", dialect)
+                val summary = aiService.summarizePage(page, "لخّص أهم النقاط للصانع", dialect)
                 repo.addResearch(userId, page.title.take(140).ifBlank { "بحث موحد" }, page.normalizedUrl, summary, "URL_SUMMARY")
                 ToolRunOutcome(step.toolName, true, summary, sourceUrl = page.normalizedUrl)
             }
@@ -251,7 +251,7 @@ class OwnerUniversalRunner(
                 val role = AgentRoster.resolve(step.agentRoleKey)
                 val output = aiService.generateSingleTurn(
                     prompt = buildString {
-                        appendLine("أمر المالك:")
+                        appendLine("أمر الصانع:")
                         appendLine(step.argument)
                         if (contextNote.isNotBlank()) {
                             appendLine("\nنتائج الخطوات السابقة:")

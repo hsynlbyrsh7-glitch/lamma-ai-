@@ -230,7 +230,7 @@ enum class TaskKind(val labelAr: String) {
     CONTENT("محتوى"),
     RESEARCH("بحث"),
     BACKGROUND("مهمة خلفية"),
-    OWNER_CMD("أمر مالك");
+    OWNER_CMD("أمر صانع");
 
     companion object {
         fun fromRaw(raw: String?): TaskKind =
@@ -553,16 +553,16 @@ data class AdminStatus(
     }.trim()
     fun denialMessageAr(): String = when {
         !checked || isRefreshing ->
-            "جاري التحقق من صلاحية المالك في قاعدة بيانات LAMMA AI..."
+            "جاري التحقق من صلاحية الصانع في قاعدة بيانات LAMMA AI..."
         !error.isNullOrBlank() -> {
             val codePart = if (!errorCode.isNullOrBlank()) "[$errorCode] " else ""
             val pathPart = documentPath.ifBlank { "admins/{uid}" }
-            "تعذر التحقق من وثيقة المالك ($pathPart): $codePart$error"
+            "تعذر التحقق من وثيقة الصانع ($pathPart): $codePart$error"
         }
         fromCache ->
             "وصلت استجابة من الذاكرة المحلية فقط (Cache) لـ ${documentPath.ifBlank { "admins/{uid}" }}. اضغط إعادة الفحص من الخادم."
         else ->
-            "وثيقة المالك غير موجودة على الخادم في ${documentPath.ifBlank { "admins/{uid}" }} داخل قاعدة ${databaseId.ifBlank { "LAMMA AI" }}."
+            "وثيقة الصانع غير موجودة على الخادم في ${documentPath.ifBlank { "admins/{uid}" }} داخل قاعدة ${databaseId.ifBlank { "LAMMA AI" }}."
     }
 }
 

@@ -222,7 +222,7 @@ class SocialOAuthCoordinator(
     ) {
         if (!isOwnerProvider()) return
         if (!ownerApproved) {
-            onToast("يجب تأكيد موافقة المالك قبل رفع الفيديو إلى YouTube.")
+            onToast("يجب تأكيد موافقة الصانع قبل رفع الفيديو إلى YouTube.")
             return
         }
         val gate = ServiceGate.checkExecution(ServiceGate.SOCIAL_MEDIA, serviceControlsProvider())
@@ -360,7 +360,7 @@ class SocialOAuthCoordinator(
     fun publishViaBroker(context: Context, platform: SocialPlatform, request: BrokerPublishRequest, ownerApproved: Boolean) {
         if (!isOwnerProvider()) return
         if (!ownerApproved) {
-            onToast("موافقة المالك الصريحة مطلوبة قبل النشر.")
+            onToast("موافقة الصانع الصريحة مطلوبة قبل النشر.")
             return
         }
         val gate = ServiceGate.checkExecution(ServiceGate.SOCIAL_MEDIA, serviceControlsProvider())
@@ -418,7 +418,7 @@ class SocialOAuthCoordinator(
     fun disconnectAndRevoke(platform: SocialPlatform, context: Context? = null) {
         if (!isOwnerProvider()) return
         scope.launch {
-            var revokeNote = "تم فصل السجل بطلب المالك."
+            var revokeNote = "تم فصل السجل بطلب الصانع."
             if (context != null) {
                 val store = SecureTokenStore(context)
                 if (platform == SocialPlatform.YOUTUBE) {
@@ -474,7 +474,7 @@ class SocialOAuthCoordinator(
     private suspend fun fetchIdToken(): String? {
         val token = Firebase.auth.currentUser?.getIdToken(false)?.await()?.token.orEmpty()
         if (token.isBlank()) {
-            onToast("تعذر التحقق من جلسة Google للمالك.")
+            onToast("تعذر التحقق من جلسة Google للصانع.")
             return null
         }
         return token

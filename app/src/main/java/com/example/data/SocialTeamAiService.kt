@@ -37,7 +37,7 @@ class SocialTeamAiService(private val aiService: LammaAiService) {
                 }
             """.trimIndent())
             appendLine("الأسلوب اللغوي: ${dialect.labelAr}.")
-            appendLine("أمر المالك: $command")
+            appendLine("أمر الصانع: $command")
         }
 
         val raw = runCatching {

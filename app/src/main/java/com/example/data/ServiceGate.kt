@@ -142,7 +142,7 @@ object ServiceGate {
         controls: Map<String, ServiceControlRecord>,
     ): String? {
         if (!isServiceEnabled(serviceId, controls)) {
-            return "متوقفة بقرار المالك — جميع عمليات هذا القسم ممنوعة حالياً."
+            return "متوقفة بقرار الصانع — جميع عمليات هذا القسم ممنوعة حالياً."
         }
         if (serviceId in AI_DEPENDENT_SERVICE_IDS && !isServiceEnabled(AI_SERVICES, controls)) {
             return "العمليات الذكية متوقفة مؤقتاً لأن «${serviceNameAr(AI_SERVICES)}» مغلقة."

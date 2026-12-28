@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -43,12 +44,16 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import android.content.ClipData
@@ -75,8 +80,12 @@ import com.example.ui.components.NeonGlassCard
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Refresh
 import com.example.data.AdminStatus
+import com.example.ui.components.CreatorVerifiedBadge
 import com.example.ui.components.NeonPillBadge
+import com.example.R
 import com.example.ui.theme.LammaCyanPulse
+import com.example.ui.theme.LammaDeepObsidian
+import com.example.ui.theme.LammaDeepPurpleContainer
 import com.example.ui.theme.LammaErrorNeon
 import com.example.ui.theme.LammaMagentaGlow
 import com.example.ui.theme.LammaNeonPurple
@@ -86,6 +95,7 @@ import com.example.ui.theme.LammaSurfaceDark
 import com.example.ui.theme.LammaTextMuted
 import com.example.ui.theme.LammaTextPrimary
 import com.example.ui.theme.LammaTextSecondary
+import com.example.ui.theme.LammaVoidBlack
 import com.example.ui.theme.LammaWarningAmber
 
 @Composable
@@ -123,8 +133,159 @@ fun OwnerSettingsScreen(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(Icons.Filled.Settings, contentDescription = null, tint = LammaMagentaGlow, modifier = Modifier.size(30.dp))
                 Column {
-                    Text("إعدادات المالك والأمان", style = MaterialTheme.typography.headlineSmall.copy(color = LammaTextPrimary, fontWeight = FontWeight.Bold))
+                    Text("إعدادات الصانع والأمان", style = MaterialTheme.typography.headlineSmall.copy(color = LammaTextPrimary, fontWeight = FontWeight.Bold))
                     Text("تخصيص النظام، الصلاحيات، النسخ الاحتياطي، وحساب Google.", style = MaterialTheme.typography.bodySmall.copy(color = LammaTextSecondary))
+                }
+            }
+        }
+
+        // «هلا» Section — Purple & Void-Black Neon Welcome Card
+        item {
+            var halaGreeted by remember { mutableStateOf(false) }
+            val halaGreetingFeedback = stringResource(R.string.settings_hala_greet_feedback)
+            NeonGlassCard(
+                borderColor = LammaMagentaGlow.copy(alpha = 0.78f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("settings_hala_card"),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    LammaDeepPurpleContainer.copy(alpha = 0.92f),
+                                    LammaDeepObsidian.copy(alpha = 0.96f),
+                                    LammaVoidBlack.copy(alpha = 0.98f),
+                                ),
+                            ),
+                        )
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    Brush.radialGradient(
+                                        colors = listOf(
+                                            LammaMagentaGlow.copy(alpha = 0.42f),
+                                            LammaNeonPurple.copy(alpha = 0.16f),
+                                        ),
+                                    ),
+                                )
+                                .border(1.5.dp, LammaMagentaGlow.copy(alpha = 0.85f), CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.AutoAwesome,
+                                contentDescription = stringResource(R.string.cd_settings_hala_icon),
+                                tint = LammaSoftLavender,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.settings_hala_title),
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    color = LammaTextPrimary,
+                                    fontWeight = FontWeight.ExtraBold,
+                                ),
+                                modifier = Modifier.testTag("settings_hala_title"),
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_hala_subtitle),
+                                style = MaterialTheme.typography.bodySmall.copy(color = LammaSoftLavender),
+                            )
+                        }
+                        NeonPillBadge(
+                            text = stringResource(R.string.settings_hala_badge),
+                            icon = Icons.Filled.Check,
+                            accent = LammaMagentaGlow,
+                        )
+                    }
+
+                    Text(
+                        text = stringResource(R.string.settings_hala_body),
+                        style = MaterialTheme.typography.bodyMedium.copy(color = LammaTextSecondary),
+                    )
+
+                    AnimatedVisibility(visible = halaGreeted) {
+                        NeonPillBadge(
+                            text = stringResource(R.string.settings_hala_greet_chip),
+                            icon = Icons.Filled.AutoAwesome,
+                            accent = LammaSuccessNeon,
+                            modifier = Modifier.testTag("settings_hala_greet_chip"),
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Button(
+                            onClick = {
+                                halaGreeted = true
+                                onShowMessage(halaGreetingFeedback)
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = LammaNeonPurple.copy(alpha = 0.34f),
+                                contentColor = LammaTextPrimary,
+                            ),
+                            border = BorderStroke(1.dp, LammaMagentaGlow.copy(alpha = 0.8f)),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("settings_hala_greet_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.AutoAwesome,
+                                contentDescription = null,
+                                tint = LammaMagentaGlow,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.settings_hala_greet_button),
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                            )
+                        }
+
+                        OutlinedButton(
+                            onClick = { onOpenTab(AppTab.CHAT) },
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, LammaNeonPurple.copy(alpha = 0.7f)),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("settings_hala_open_chat_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.ChatBubbleOutline,
+                                contentDescription = null,
+                                tint = LammaSoftLavender,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.settings_hala_open_chat_button),
+                                color = LammaSoftLavender,
+                                maxLines = 1,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -134,16 +295,16 @@ fun OwnerSettingsScreen(
             val effectiveOwner = adminStatus.isOwner
             val hasError = !adminStatus.error.isNullOrBlank()
             val ownerAccent = when {
-                effectiveOwner -> LammaSuccessNeon
+                effectiveOwner -> LammaNeonPurple
                 hasError -> LammaErrorNeon
                 !adminStatus.checked || adminStatus.isRefreshing -> LammaCyanPulse
                 else -> LammaWarningAmber
             }
             val ownerBadgeText = when {
                 effectiveOwner && adminStatus.role.isNotBlank() ->
-                    "مالك معتمد • ${adminStatus.role}"
+                    "صانع ✓ توثيق • ${adminStatus.role}"
                 effectiveOwner ->
-                    "مالك معتمد • admins/{uid}"
+                    "صانع ✓ توثيق • admins/{uid}"
                 !adminStatus.checked || adminStatus.isRefreshing ->
                     "جاري التحقق من admins/{uid}..."
                 hasError ->
@@ -191,11 +352,19 @@ fun OwnerSettingsScreen(
                             if (!email.isNullOrBlank()) {
                                 Text(email, style = MaterialTheme.typography.bodySmall.copy(color = LammaTextMuted))
                             }
-                            NeonPillBadge(
-                                text = ownerBadgeText,
-                                icon = if (effectiveOwner) Icons.Filled.VerifiedUser else Icons.Filled.Security,
-                                accent = ownerAccent,
-                            )
+                            if (effectiveOwner) {
+                                val roleSuffix = if (adminStatus.role.isNotBlank()) " • ${adminStatus.role}" else " • admins/{uid}"
+                                CreatorVerifiedBadge(
+                                    suffixText = roleSuffix,
+                                    modifier = Modifier.testTag("settings_creator_verified_badge"),
+                                )
+                            } else {
+                                NeonPillBadge(
+                                    text = ownerBadgeText,
+                                    icon = Icons.Filled.Security,
+                                    accent = ownerAccent,
+                                )
+                            }
                         }
                     }
 
@@ -347,7 +516,7 @@ fun OwnerSettingsScreen(
                             Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp), tint = LammaCyanPulse)
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                if (adminStatus.isRefreshing) "جاري الفحص..." else "إعادة فحص المالك",
+                                if (adminStatus.isRefreshing) "جاري الفحص..." else "إعادة فحص الصانع",
                                 color = LammaCyanPulse,
                                 maxLines = 1,
                             )
@@ -557,17 +726,17 @@ fun OwnerSettingsScreen(
 
         // Owner Advanced Control Shortcuts
         item {
-            Text("إدارة المالك المتقدمة", style = MaterialTheme.typography.titleMedium.copy(color = LammaTextPrimary, fontWeight = FontWeight.Bold))
+            Text("إدارة الصانع المتقدمة", style = MaterialTheme.typography.titleMedium.copy(color = LammaTextPrimary, fontWeight = FontWeight.Bold))
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 NeonCommandModuleCard(
-                    titleAr = "عقل المالك • OWNER BRAIN",
+                    titleAr = "عقل الصانع • OWNER BRAIN",
                     subtitleAr = "محرك التنفيذ الموحد (10 مراحل) وسجل التدقيق",
                     icon = Icons.Filled.AdminPanelSettings,
                     accent = LammaMagentaGlow,
                     tag = "settings_nav_owner_brain",
-                    badgeText = if (isOwner) "مفعل" else "للمالك",
+                    badgeText = if (isOwner) "مفعل" else "للصانع",
                     onClick = {
                         if (isOwner) onOpenTab(AppTab.OWNER_BRAIN)
                         else onShowMessage(adminStatus.denialMessageAr())
@@ -579,7 +748,7 @@ fun OwnerSettingsScreen(
                     icon = Icons.Filled.Tune,
                     accent = LammaCyanPulse,
                     tag = "settings_nav_services",
-                    badgeText = if (isOwner) "مفعل" else "للمالك",
+                    badgeText = if (isOwner) "مفعل" else "للصانع",
                     onClick = {
                         if (isOwner) onOpenTab(AppTab.OWNER_SERVICE_CENTER)
                         else onShowMessage(adminStatus.denialMessageAr())
@@ -591,7 +760,7 @@ fun OwnerSettingsScreen(
                     icon = Icons.Filled.Share,
                     accent = LammaSuccessNeon,
                     tag = "settings_nav_social_perms",
-                    badgeText = if (isOwner) "مفعل" else "للمالك",
+                    badgeText = if (isOwner) "مفعل" else "للصانع",
                     onClick = {
                         if (isOwner) onOpenTab(AppTab.OWNER_SOCIAL_PERMS)
                         else onShowMessage(adminStatus.denialMessageAr())
@@ -603,7 +772,7 @@ fun OwnerSettingsScreen(
                     icon = Icons.Filled.Assessment,
                     accent = LammaNeonPurple,
                     tag = "settings_nav_reports",
-                    badgeText = if (isOwner) "مفعل" else "للمالك",
+                    badgeText = if (isOwner) "مفعل" else "للصانع",
                     onClick = {
                         if (isOwner) onOpenTab(AppTab.OWNER_REPORTS)
                         else onShowMessage(adminStatus.denialMessageAr())

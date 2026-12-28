@@ -52,6 +52,7 @@ import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -103,6 +104,7 @@ import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.sp
+import com.example.ui.components.CreatorVerifiedBadge
 import com.example.ui.components.LammaCrownIcon
 import com.example.ui.components.LammaGlowingBrainCore
 import com.example.ui.components.LammaHomeFeatureTile
@@ -282,10 +284,10 @@ fun HomeHubScreen(
             icon = Icons.Filled.BarChart,
             accent = LammaElectricViolet,
             tag = "hub_reports",
-            badge = if (isOwner) "${taskReports.size} تقرير" else "للمالك",
+            badge = if (isOwner) "${taskReports.size} تقرير" else "للصانع",
             action = {
                 if (isOwner) onOpenTab(AppTab.OWNER_REPORTS)
-                else onShowMessage("تقارير النظام مخصصة لحساب المالك المعتمد في admins/{uid}.")
+                else onShowMessage("تقارير النظام مخصصة لحساب الصانع المعتمد في admins/{uid}.")
             },
         ),
         CommandModuleItem(
@@ -472,10 +474,10 @@ fun HomeHubScreen(
                         testTag = "home_tile_assistant",
                     )
                     LammaHomeFeatureTile(
-                        title = "إنتاج\nالفيديو",
+                        title = "AI Video\nStudio",
                         icon = Icons.Filled.MovieCreation,
                         highlighted = false,
-                        onClick = { onOpenTab(AppTab.SOCIAL) },
+                        onClick = { onOpenTab(AppTab.VIDEO_STUDIO) },
                         modifier = Modifier.weight(1f),
                         testTag = "home_tile_video_studio",
                     )
@@ -527,7 +529,7 @@ fun HomeHubScreen(
                         ) {
                             Icon(Icons.Filled.AdminPanelSettings, contentDescription = null, tint = LammaMagentaGlow, modifier = Modifier.size(22.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("عقل المالك • OWNER BRAIN", style = MaterialTheme.typography.labelLarge.copy(color = LammaTextPrimary, fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("عقل الصانع • OWNER BRAIN", style = MaterialTheme.typography.labelLarge.copy(color = LammaTextPrimary, fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text("التنفيذ الموحد (10 مراحل) والخدمات", style = MaterialTheme.typography.labelSmall.copy(color = LammaSoftLavender), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
@@ -795,7 +797,7 @@ private fun OwnerIdentityChip(
     modifier: Modifier = Modifier,
 ) {
     NeonGlassCard(
-        borderColor = (if (isOwner) LammaWarningAmber else LammaNeonPurple).copy(alpha = 0.7f),
+        borderColor = (if (isOwner) LammaNeonPurple else LammaNeonPurple.copy(alpha = 0.7f)).copy(alpha = if (isOwner) 0.85f else 0.7f),
         cornerRadius = 18.dp,
         modifier = modifier,
     ) {
@@ -808,23 +810,31 @@ private fun OwnerIdentityChip(
                 modifier = Modifier
                     .size(34.dp)
                     .clip(CircleShape)
-                    .background((if (isOwner) LammaWarningAmber else LammaNeonPurple).copy(alpha = 0.2f)),
+                    .background(LammaNeonPurple.copy(alpha = 0.22f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = if (isOwner) Icons.Filled.VerifiedUser else Icons.Filled.Security,
+                    imageVector = if (isOwner) Icons.Filled.Verified else Icons.Filled.Security,
                     contentDescription = null,
-                    tint = if (isOwner) LammaWarningAmber else LammaSoftLavender,
+                    tint = if (isOwner) LammaNeonPurple else LammaSoftLavender,
                     modifier = Modifier.size(20.dp),
                 )
             }
             Column {
-                Text(
-                    text = if (isOwner) "مالك النظام" else displayName.substringBefore(" "),
-                    style = MaterialTheme.typography.labelLarge.copy(color = LammaTextPrimary, fontWeight = FontWeight.Bold),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                if (isOwner) {
+                    CreatorVerifiedBadge(
+                        compact = true,
+                        showContainer = false,
+                        modifier = Modifier.testTag("hub_creator_verified_badge"),
+                    )
+                } else {
+                    Text(
+                        text = displayName.substringBefore(" "),
+                        style = MaterialTheme.typography.labelLarge.copy(color = LammaTextPrimary, fontWeight = FontWeight.Bold),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(LammaSuccessNeon))
                     Text(
@@ -865,7 +875,7 @@ private fun CenterBrandHeader(modifier: Modifier = Modifier) {
             textAlign = TextAlign.Center,
         )
         Text(
-            text = "عقل المالك • مركز التحكم الذكي الشامل",
+            text = "عقل الصانع • مركز التحكم الذكي الشامل",
             style = MaterialTheme.typography.labelSmall.copy(
                 color = LammaTextPrimary,
                 fontWeight = FontWeight.SemiBold,
@@ -988,81 +998,107 @@ private fun ReferencePromptBar(
     onExecute: () -> Unit,
     onVoiceClick: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .shadow(16.dp, RoundedCornerShape(20.dp), ambientColor = LammaElectricViolet, spotColor = LammaMagentaGlow)
-            .clip(RoundedCornerShape(20.dp))
-            .background(
-                Brush.horizontalGradient(
-                    listOf(Color(0xFF1A0A33).copy(alpha = 0.94f), Color(0xFF110624).copy(alpha = 0.96f))
-                )
-            )
-            .border(
-                1.4.dp,
-                Brush.horizontalGradient(listOf(LammaNeonPurple.copy(alpha = 0.9f), LammaMagentaGlow.copy(alpha = 0.85f), LammaElectricViolet)),
-                RoundedCornerShape(20.dp),
-            )
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        IconButton(
-            onClick = onVoiceClick,
-            modifier = Modifier.testTag("home_voice_button"),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .padding(horizontal = 6.dp)
+                .testTag("home_prompt_welcome_label"),
         ) {
             Icon(
-                Icons.Filled.AutoFixHigh,
-                contentDescription = stringResource(id = R.string.cd_voice_input),
-                tint = LammaSoftLavender,
-                modifier = Modifier.size(22.dp),
+                imageVector = Icons.Filled.AutoAwesome,
+                contentDescription = null,
+                tint = LammaMagentaGlow,
+                modifier = Modifier.size(16.dp),
+            )
+            Text(
+                text = stringResource(id = R.string.home_prompt_welcome_greeting),
+                style = MaterialTheme.typography.titleSmall.copy(
+                    color = LammaSoftLavender,
+                    fontWeight = FontWeight.Bold,
+                ),
             )
         }
-        OutlinedTextField(
-            value = command,
-            onValueChange = onCommandChange,
-            placeholder = { Text("اكتب طلبك هنا...", color = LammaSoftLavender.copy(alpha = 0.65f), maxLines = 1) },
-            singleLine = true,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Color.Transparent,
-                unfocusedBorderColor = Color.Transparent,
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                focusedTextColor = Color.White,
-                unfocusedTextColor = Color.White,
-                cursorColor = LammaMagentaGlow,
-            ),
-            modifier = Modifier.weight(1f).testTag("home_command_input"),
-        )
-        Surface(
-            onClick = { if (command.isNotBlank()) onExecute() },
-            enabled = command.isNotBlank(),
-            shape = RoundedCornerShape(14.dp),
-            color = Color.Transparent,
+        Row(
             modifier = Modifier
-                .size(48.dp)
-                .shadow(
-                    elevation = if (command.isNotBlank()) 12.dp else 0.dp,
-                    shape = RoundedCornerShape(14.dp),
-                    ambientColor = LammaMagentaGlow,
-                    spotColor = LammaNeonPurple,
-                )
+                .fillMaxWidth()
+                .shadow(16.dp, RoundedCornerShape(20.dp), ambientColor = LammaElectricViolet, spotColor = LammaMagentaGlow)
+                .clip(RoundedCornerShape(20.dp))
                 .background(
-                    Brush.linearGradient(
-                        if (command.isNotBlank()) listOf(Color(0xFFA855F7), Color(0xFF7C3AED))
-                        else listOf(Color(0xFF3E1F63), Color(0xFF281344))
-                    ),
-                    shape = RoundedCornerShape(14.dp),
+                    Brush.horizontalGradient(
+                        listOf(Color(0xFF1A0A33).copy(alpha = 0.94f), Color(0xFF110624).copy(alpha = 0.96f))
+                    )
                 )
-                .testTag("home_command_submit"),
+                .border(
+                    1.4.dp,
+                    Brush.horizontalGradient(listOf(LammaNeonPurple.copy(alpha = 0.9f), LammaMagentaGlow.copy(alpha = 0.85f), LammaElectricViolet)),
+                    RoundedCornerShape(20.dp),
+                )
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            IconButton(
+                onClick = onVoiceClick,
+                modifier = Modifier.testTag("home_voice_button"),
+            ) {
                 Icon(
-                    Icons.AutoMirrored.Filled.Send,
-                    contentDescription = "إرسال الأمر",
-                    tint = Color.White.copy(alpha = if (command.isNotBlank()) 1f else 0.55f),
-                    modifier = Modifier.size(20.dp),
+                    Icons.Filled.AutoFixHigh,
+                    contentDescription = stringResource(id = R.string.cd_voice_input),
+                    tint = LammaSoftLavender,
+                    modifier = Modifier.size(22.dp),
                 )
+            }
+            OutlinedTextField(
+                value = command,
+                onValueChange = onCommandChange,
+                placeholder = { Text("اكتب طلبك هنا...", color = LammaSoftLavender.copy(alpha = 0.65f), maxLines = 1) },
+                singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Color.Transparent,
+                    unfocusedBorderColor = Color.Transparent,
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White,
+                    cursorColor = LammaMagentaGlow,
+                ),
+                modifier = Modifier.weight(1f).testTag("home_command_input"),
+            )
+            Surface(
+                onClick = { if (command.isNotBlank()) onExecute() },
+                enabled = command.isNotBlank(),
+                shape = RoundedCornerShape(14.dp),
+                color = Color.Transparent,
+                modifier = Modifier
+                    .size(48.dp)
+                    .shadow(
+                        elevation = if (command.isNotBlank()) 12.dp else 0.dp,
+                        shape = RoundedCornerShape(14.dp),
+                        ambientColor = LammaMagentaGlow,
+                        spotColor = LammaNeonPurple,
+                    )
+                    .background(
+                        Brush.linearGradient(
+                            if (command.isNotBlank()) listOf(Color(0xFFA855F7), Color(0xFF7C3AED))
+                            else listOf(Color(0xFF3E1F63), Color(0xFF281344))
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                    )
+                    .testTag("home_command_submit"),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.Send,
+                        contentDescription = "إرسال الأمر",
+                        tint = Color.White.copy(alpha = if (command.isNotBlank()) 1f else 0.55f),
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
     }
@@ -1199,10 +1235,27 @@ private fun SystemInfoCard(
             Text("الإصدار: ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelSmall.copy(color = LammaTextSecondary))
             Text("البنية: LAMMA AI • Spark", style = MaterialTheme.typography.labelSmall.copy(color = LammaTextSecondary))
             Text("آخر نشاط: $lastUpdatedLabel", style = MaterialTheme.typography.labelSmall.copy(color = LammaTextSecondary))
-            Text(
-                if (isOwner) "الصلاحية: مالك موثّق (admins/{uid})" else "الصلاحية: مستخدم Google",
-                style = MaterialTheme.typography.labelSmall.copy(color = if (isOwner) LammaSuccessNeon else LammaWarningAmber),
-            )
+            if (isOwner) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        "الصلاحية:",
+                        style = MaterialTheme.typography.labelSmall.copy(color = LammaSuccessNeon),
+                    )
+                    CreatorVerifiedBadge(compact = true, showContainer = false)
+                }
+                Text(
+                    "(admins/{uid})",
+                    style = MaterialTheme.typography.labelSmall.copy(color = LammaSoftLavender),
+                )
+            } else {
+                Text(
+                    "الصلاحية: مستخدم Google",
+                    style = MaterialTheme.typography.labelSmall.copy(color = LammaWarningAmber),
+                )
+            }
         }
     }
 }

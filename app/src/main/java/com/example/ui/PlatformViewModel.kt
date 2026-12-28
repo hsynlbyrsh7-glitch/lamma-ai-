@@ -184,7 +184,7 @@ class PlatformViewModel(
             _adminStatus.value = AdminStatus(
                 isOwner = false,
                 checked = true,
-                error = "بانتظار اكتمال تسجيل الدخول إلى FirebaseAuth.currentUser قبل فحص المالك.",
+                error = "بانتظار اكتمال تسجيل الدخول إلى FirebaseAuth.currentUser قبل فحص الصانع.",
                 errorCode = "NO_AUTH_SESSION",
                 databaseId = repo.databaseId,
                 documentPath = "admins/{uid}",
@@ -246,7 +246,7 @@ class PlatformViewModel(
             val blocked = AdminStatus(
                 isOwner = false,
                 checked = true,
-                error = "لا توجد جلسة FirebaseAuth.currentUser نشطة؛ تم منع فحص المالك قبل اكتمال المصادقة.",
+                error = "لا توجد جلسة FirebaseAuth.currentUser نشطة؛ تم منع فحص الصانع قبل اكتمال المصادقة.",
                 errorCode = "NO_AUTH_SESSION",
                 databaseId = repo.databaseId,
                 documentPath = "admins/{uid}",
@@ -316,7 +316,7 @@ class PlatformViewModel(
             if (userInitiated) {
                 if (serverResult.isOwner) {
                     val roleSuffix = serverResult.role.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
-                    onToast("تم التحقق من صلاحية المالك بنجاح$roleSuffix.")
+                    onToast("تم التحقق من صلاحية الصانع بنجاح$roleSuffix.")
                 } else {
                     onToast(serverResult.denialMessageAr())
                 }
@@ -1340,7 +1340,7 @@ class PlatformViewModel(
     fun cancelTask(context: Context, taskId: String) {
         LammaTaskWorker.cancel(context, taskId)
         viewModelScope.launch {
-            repo.updateTaskStatus(currentUserId, taskId, TaskStatus.CANCELLED, 0L, "تم الإلغاء من المالك/المستخدم.")
+            repo.updateTaskStatus(currentUserId, taskId, TaskStatus.CANCELLED, 0L, "تم الإلغاء من الصانع/المستخدم.")
         }
     }
 
@@ -1571,7 +1571,7 @@ class PlatformViewModel(
                 )
                 recordReport(
                     TaskEvaluationInput(
-                        taskName = "تحليل أمر المالك: ${proposal.intentSummary.take(45)}",
+                        taskName = "تحليل أمر الصانع: ${proposal.intentSummary.take(45)}",
                         taskType = TaskReportType.ADMIN,
                         section = "OWNER_BRAIN",
                         agentId = LammaAgent.ORCHESTRATOR.id,
@@ -1630,7 +1630,7 @@ class PlatformViewModel(
                         gate.reasonAr
                     } else {
                         val mins = p.targetId.toLongOrNull()?.coerceIn(1L, 1440L) ?: 10L
-                        scheduleQuickReminder(context, "تذكير المالك: ${p.intentSummary.take(40)}", p.suggestedAction, mins)
+                        scheduleQuickReminder(context, "تذكير الصانع: ${p.intentSummary.take(40)}", p.suggestedAction, mins)
                         "تمت جدولة التذكير عبر WorkManager بعد $mins دقيقة."
                     }
                 }
@@ -1644,7 +1644,7 @@ class PlatformViewModel(
                     }
                 }
                 OwnerActionType.ADVISORY_ONLY -> {
-                    "سُجلت كتوصية للمالك فقط — لم يُنفذ تعديل تلقائي لأن الإجراء خارجي أو غير مدعوم آلياً."
+                    "سُجلت كتوصية للصانع فقط — لم يُنفذ تعديل تلقائي لأن الإجراء خارجي أو غير مدعوم آلياً."
                 }
             }
             val auditStatus = if (p.actionType == OwnerActionType.ADVISORY_ONLY) "WARN" else "OK"

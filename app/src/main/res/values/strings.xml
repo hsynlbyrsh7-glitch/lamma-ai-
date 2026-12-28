@@ -4,6 +4,7 @@
     <string name="brand_slogan_secondary">معك في كل خطوة</string>
     <string name="brand_future_tagline">المستقبل بين يديك</string>
     <string name="auth_welcome_greeting">أهلاً بيكم، استمتع بذكاء غير محدود</string>
+    <string name="home_prompt_welcome_greeting">مرحباً بيكم بالتطبيق</string>
     <string name="sign_in_google">تسجيل الدخول عبر Google</string>
     <string name="sign_in_subtitle">حساب Google فقط لحماية بياناتك ومحادثاتك وذاكرتك الذكية بأمان.</string>
     <string name="nav_home">الرئيسية</string>
@@ -26,4 +27,17 @@
     <string name="app_tagline">ذكاء اصطناعي بلا حدود... معك في كل خطوة</string>
     <string name="cd_user_avatar">صورة حساب المستخدم</string>
     <string name="cd_open_settings">فتح الإعدادات والحساب</string>
+    <string name="video_studio_title">AI Video Studio</string>
+    <string name="intro_brand_title">LAMMA AI</string>
+    <string name="intro_tagline">ذكاء يتجاوز الحدود</string>
+    <string name="intro_skip">تخطي المقدمة</string>
+    <string name="settings_hala_title">هلا</string>
+    <string name="settings_hala_subtitle">ترحيب سريع ولمسة هلا بهوية LAMMA AI</string>
+    <string name="settings_hala_badge">نشط</string>
+    <string name="settings_hala_body">هلا بيك في LAMMA AI — إعداداتك ومساعدك الذكي في مكان واحد، بتصميم أسود وبنفسجي نيون جاهز لخدمتك في كل خطوة.</string>
+    <string name="settings_hala_greet_button">رسالة ترحيب</string>
+    <string name="settings_hala_open_chat_button">فتح المساعد</string>
+    <string name="settings_hala_greet_feedback">هلا بيك! نورت LAMMA AI، كل شيء جاهز لك الآن.</string>
+    <string name="settings_hala_greet_chip">تم إرسال تحية هلا ✨</string>
+    <string name="cd_settings_hala_icon">أيقونة قسم هلا</string>
 </resources>

@@ -129,7 +129,7 @@ object SocialBrokerClient {
             val base = SecureTokenStore.validateBrokerBaseUrl(brokerBaseUrl).getOrThrow()
             val slug = platformSlug(platform)
                 ?: throw IllegalArgumentException("منصة ${platform.labelAr} لا تستخدم OAuth Broker.")
-            require(firebaseIdToken.isNotBlank()) { "جلسة المالك غير صالحة." }
+            require(firebaseIdToken.isNotBlank()) { "جلسة الصانع غير صالحة." }
             val req = Request.Builder()
                 .url("$base/auth/$slug/init")
                 .header("Authorization", "Bearer $firebaseIdToken")
@@ -259,7 +259,7 @@ object SocialBrokerClient {
         ownerApproved: Boolean,
     ): Result<BrokerPublishResult> = withContext(Dispatchers.IO) {
         runCatching {
-            require(ownerApproved) { "يجب تأكيد موافقة المالك الصريحة قبل النشر." }
+            require(ownerApproved) { "يجب تأكيد موافقة الصانع الصريحة قبل النشر." }
             val (base, slug) = validatedTarget(brokerBaseUrl, firebaseIdToken, platform)
             val payload = buildPublishPayload(platform, request, ownerApproved = true)
             val req = Request.Builder()
@@ -308,7 +308,7 @@ object SocialBrokerClient {
         val base = SecureTokenStore.validateBrokerBaseUrl(brokerBaseUrl).getOrThrow()
         val slug = platformSlug(platform)
             ?: throw IllegalArgumentException("منصة غير مدعومة عبر Broker.")
-        require(firebaseIdToken.isNotBlank()) { "جلسة المالك غير صالحة." }
+        require(firebaseIdToken.isNotBlank()) { "جلسة الصانع غير صالحة." }
         return base to slug
     }
 
@@ -334,7 +334,7 @@ object SocialBrokerClient {
         request: BrokerPublishRequest,
         ownerApproved: Boolean,
     ): JSONObject {
-        require(ownerApproved) { "موافقة المالك مطلوبة." }
+        require(ownerApproved) { "موافقة الصانع مطلوبة." }
         val cleanCaption = request.caption.trim()
         val rawMediaUrl = request.mediaHttpsUrl.trim()
         val kind = request.mediaKind.trim().lowercase().ifBlank { "text" }

@@ -79,13 +79,13 @@ object UniversalTaskEngine {
         "نشر تلقائي" to "يتطلب تهيئة OAuth الرسمي لكل منصة وخادم خلفي لحفظ الرموز.",
         "auto post" to "يتطلب تهيئة OAuth الرسمي لكل منصة وخادم خلفي لحفظ الرموز.",
         "بناء apk" to "يتطلب خادم CI/CD خارجي (Gradle/JDK)؛ التطبيق يفحص ملفات ZIP فقط.",
-        "firebase storage" to "يتطلب تفعيل خطة Firebase Blaze المدفوعة بموافقة المالك.",
+        "firebase storage" to "يتطلب تفعيل خطة Firebase Blaze المدفوعة بموافقة الصانع.",
         "cloud function" to "يتطلب تفعيل خطة Firebase Blaze المدفوعة ونشر دوال خادم.",
-        "توليد فيديو" to "يتطلب خدمة توليد فيديو خارجية مدفوعة بموافقة المالك.",
-        "توليد صورة" to "توليد الصور السحابي (Imagen/Nano Banana) يتطلب خطة Firebase Blaze بموافقة المالك.",
-        "حذف كل" to "عملية حذف حساسة — تتطلب تأكيداً صريحاً ومباشراً من المالك.",
+        "توليد فيديو" to "يتطلب خدمة توليد فيديو خارجية مدفوعة بموافقة الصانع.",
+        "توليد صورة" to "توليد الصور السحابي (Imagen/Nano Banana) يتطلب خطة Firebase Blaze بموافقة الصانع.",
+        "حذف كل" to "عملية حذف حساسة — تتطلب تأكيداً صريحاً ومباشراً من الصانع.",
         "تغيير صلاحيات المالك" to "محظور على الوكلاء — تعديل مستند /admins/{uid} يتم يدوياً من Console فقط.",
-        "نشر قواعد" to "نشر firestore.rules يتطلب موافقة صريحة من المالك.",
+        "نشر قواعد" to "نشر firestore.rules يتطلب موافقة صريحة من الصانع.",
     )
 
     fun extractFirstUrl(text: String): String? =
@@ -513,7 +513,7 @@ object UniversalTaskEngine {
                 }
             }
             if (externalSteps.isNotEmpty()) {
-                appendLine("\n🔒 يتطلب صلاحية أو خدمة خارجية / موافقة المالك:")
+                appendLine("\n🔒 يتطلب صلاحية أو خدمة خارجية / موافقة الصانع:")
                 externalSteps.forEach { r ->
                     appendLine("• ${r.spec.titleAr}: ${r.spec.externalRequirementAr}")
                 }

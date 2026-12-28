@@ -306,7 +306,7 @@ object SystemDiagnostics {
                 enabled = false,
                 runtimeState = ServiceRuntimeState.STOPPED.name,
                 connectionState = if (hasNet) "متصل بالشبكة" else "غير متصل",
-                permissionState = "معطل بقرار المالك",
+                permissionState = "معطل بقرار الصانع",
                 testState = ServiceTestState.SKIPPED.name,
                 lastCheckedAtLabel = now,
                 lastError = "",
@@ -579,7 +579,7 @@ object SystemDiagnostics {
         val summary = buildString {
             appendLine("نتيجة الفحص الشامل ($now):")
             appendLine("• يعمل: $working من ${results.size}")
-            appendLine("• متوقف بقرار المالك: $stopped")
+            appendLine("• متوقف بقرار الصانع: $stopped")
             appendLine("• يحتاج إعداداً/إذناً: $needsSetup")
             appendLine("• فشل الاختبار: $failed")
             appendLine("• غير متاح: $unavailable")

@@ -178,7 +178,7 @@ fun BrokerPublishApprovalDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = LammaSurfaceElevated,
-        title = { Text("موافقة المالك للنشر على ${platform.labelAr}") },
+        title = { Text("موافقة الصانع للنشر على ${platform.labelAr}") },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),

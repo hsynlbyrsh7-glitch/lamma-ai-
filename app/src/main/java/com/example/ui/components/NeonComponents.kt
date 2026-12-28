@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -44,10 +46,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.ui.theme.LammaDeepObsidian
 import com.example.ui.theme.LammaElectricViolet
@@ -333,3 +338,122 @@ fun NeonPillBadge(
         }
     }
 }
+
+/**
+ * Elegant neon-purple verified creator badge displaying: صانع ✓ توثيق
+ * Visual/label-only component; does not affect Firebase auth or Firestore rules.
+ */
+@Composable
+fun CreatorVerifiedBadge(
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+    suffixText: String = "",
+    showContainer: Boolean = true,
+) {
+    val label = if (suffixText.isNotBlank()) "صانع ✓ توثيق$suffixText" else "صانع ✓ توثيق"
+    val badgeContent: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier
+                .semantics(mergeDescendants = true) {
+                    contentDescription = label
+                }
+                .then(
+                    if (showContainer) {
+                        Modifier.padding(
+                            horizontal = if (compact) 8.dp else 11.dp,
+                            vertical = if (compact) 3.dp else 5.dp,
+                        )
+                    } else {
+                        Modifier
+                    }
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 5.dp),
+        ) {
+            Text(
+                text = "صانع",
+                style = (if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge).copy(
+                    color = LammaTextPrimary,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = if (compact) 12.sp else 13.sp,
+                ),
+                maxLines = 1,
+            )
+            Box(
+                modifier = Modifier
+                    .size(if (compact) 17.dp else 20.dp)
+                    .drawBehind {
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    LammaNeonPurple.copy(alpha = 0.65f),
+                                    LammaMagentaGlow.copy(alpha = 0.28f),
+                                    Color.Transparent,
+                                ),
+                                radius = size.minDimension * 0.92f,
+                            ),
+                        )
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Verified,
+                    contentDescription = null,
+                    tint = LammaNeonPurple,
+                    modifier = Modifier.size(if (compact) 15.dp else 18.dp),
+                )
+            }
+            Text(
+                text = "توثيق",
+                style = (if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium).copy(
+                    color = LammaSoftLavender,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = if (compact) 11.sp else 12.sp,
+                ),
+                maxLines = 1,
+            )
+            if (suffixText.isNotBlank()) {
+                Text(
+                    text = suffixText,
+                    style = (if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium).copy(
+                        color = LammaTextSecondary,
+                        fontWeight = FontWeight.Medium,
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+
+    if (showContainer) {
+        val shape = RoundedCornerShape(50.dp)
+        Surface(
+            modifier = modifier
+                .shadow(
+                    elevation = 10.dp,
+                    shape = shape,
+                    ambientColor = LammaNeonPurple,
+                    spotColor = LammaMagentaGlow,
+                ),
+            shape = shape,
+            color = LammaDeepObsidian.copy(alpha = 0.92f),
+            border = BorderStroke(
+                width = 1.1.dp,
+                brush = Brush.horizontalGradient(
+                    listOf(
+                        LammaNeonPurple.copy(alpha = 0.95f),
+                        LammaMagentaGlow.copy(alpha = 0.85f),
+                        LammaElectricViolet.copy(alpha = 0.9f),
+                    ),
+                ),
+            ),
+            content = badgeContent,
+        )
+    } else {
+        Box(modifier = modifier) {
+            badgeContent()
+        }
+    }
+}
+

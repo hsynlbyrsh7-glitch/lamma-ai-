@@ -25,3 +25,22 @@ debug.keystore
 .backup_lamma_v22/
 release_artifacts/
 
+# Heavy build outputs (excluded from indexing/tracking; kept on disk)
+**/build/
+app/build/
+.build-outputs/
+build/
+
+# Saved backup archives/folders (excluded from indexing/tracking; kept on disk)
+FINAL_RELEASE/
+.backups/
+backups/
+
+# Large archive and diagnostic files (ASSA_APK/*.apk kept visible per user request)
+*.aab
+*.tar.gz
+*.tgz
+*.zip
+*.bak
+*.hprof
+*.log

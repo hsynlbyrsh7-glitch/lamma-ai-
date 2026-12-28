@@ -474,8 +474,8 @@ class LammaAiService {
         val systemInstruction = content {
             text(
                 """
-                أنت عقل المالك (OWNER BRAIN) في LAMMA AI.
-                تحلل أوامر المالك باللهجة الليبية أو العربية وتنتج اقتراحاً منظماً واضحاً.
+                أنت عقل الصانع (OWNER BRAIN) في LAMMA AI.
+                تحلل أوامر الصانع باللهجة الليبية أو العربية وتنتج اقتراحاً منظماً واضحاً.
                 اختر actionType بدقة من الإجراءات المدعومة فعلياً فقط:
                 - RUN_SYSTEM_CHECK: إذا طلب فحص النظام أو الخدمات.
                 - DISABLE_SERVICE / ENABLE_SERVICE: إذا طلب إيقاف أو تشغيل خدمة داخلية (targetId من: main_ai, agent_team, lamma_brain, research_web, content_studio, social_media, apk_builder, background_tasks).
@@ -519,7 +519,7 @@ class LammaAiService {
                 section = "SYSTEM",
                 requiresApproval = true,
                 suggestedAction = "أعد المحاولة بعد التحقق من الاتصال.",
-                explanation = e.localizedMessage ?: "تعذر تحليل أمر المالك.",
+                explanation = e.localizedMessage ?: "تعذر تحليل أمر الصانع.",
                 rawCommand = command,
                 actionType = OwnerActionType.ADVISORY_ONLY,
             )

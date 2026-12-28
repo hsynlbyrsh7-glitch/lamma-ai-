@@ -148,7 +148,7 @@ class LammaPlatformRepository(
             return AdminStatus(
                 isOwner = false,
                 checked = true,
-                error = "فشل التحقق من رمز جلسة Firebase Auth قبل قراءة المالك: ${tokenErr.localizedMessage ?: tokenErr.javaClass.simpleName}",
+                error = "فشل التحقق من رمز جلسة Firebase Auth قبل قراءة الصانع: ${tokenErr.localizedMessage ?: tokenErr.javaClass.simpleName}",
                 errorCode = code,
                 databaseId = databaseId,
                 documentPath = path,
@@ -350,7 +350,7 @@ class LammaPlatformRepository(
                 "UNAVAILABLE" ->
                     "تعذر الوصول إلى خادم Firestore حالياً (شبكة/اتصال). ($detail)"
                 "DEADLINE_EXCEEDED" ->
-                    "انتهت مهلة الاتصال بخادم Firestore أثناء التحقق من المالك. ($detail)"
+                    "انتهت مهلة الاتصال بخادم Firestore أثناء التحقق من الصانع. ($detail)"
                 "FAILED_PRECONDITION" ->
                     "شرط غير مكتمل في قاعدة Firestore (فحص App Check أو إعدادات القاعدة). ($detail)"
                 else -> detail

@@ -369,7 +369,7 @@ internal fun OwnerOnlyDeniedView(onBack: () -> Unit) {
     ) {
         Icon(Icons.Filled.Security, contentDescription = null, tint = LammaErrorNeon, modifier = Modifier.size(56.dp))
         Spacer(Modifier.height(12.dp))
-        Text("متاح للمالك المعتمد فقط", style = MaterialTheme.typography.titleLarge.copy(color = LammaErrorNeon))
+        Text("متاح للصانع المعتمد فقط", style = MaterialTheme.typography.titleLarge.copy(color = LammaErrorNeon))
         Spacer(Modifier.height(12.dp))
         OutlinedButton(onClick = onBack, modifier = Modifier.height(48.dp)) {
             Text("رجوع")

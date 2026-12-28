@@ -1,22 +1,23 @@
-LAMMA AI — معلومات ملف التطبيق المحدّث
-========================================
+LAMMA AI — النسخة الرسمية الحالية لملف APK
+=========================================
 
-الملف المحدّث (يحتوي على إصلاحات المصادقة والمالك معاً):
-- المسار داخل المشروع: ASSA_APK/LAMMA_AI_AUTH_FIXED.apk
-- المسار الكامل: /app/applet/ASSA_APK/LAMMA_AI_AUTH_FIXED.apk
+الملف الرسمي الحالي:
+- ASSA_APK/V2.apk (/app/applet/ASSA_APK/V2.apk)
+
+البيانات الفنية والتحقق:
 - الحزمة (applicationId): com.aistudio.lammaai.qzkmrx
 - الإصدار: 2.2.0 (versionCode = 3)
-- الحجم: 35,000,915 بايت (~33.38 MiB)
-- البصمة (SHA-256): 48f37ae4022a563bb4a9a63b7c43fdd3afca2b8da16e3dfdca583d8f4a03accd
-- آخر تعديل على كود التطبيق: 2026-12-26 09:14:19 UTC (MainActivity.kt)
-- وقت بناء ملف APK: 2026-12-26 09:15:12 UTC
-- نوع التوقيع: Debug APK Signature Scheme v2 (لعدم توفر مفتاح Release في البيئة)
-- التطابق: مطابق بايت-ببايت مع .build-outputs/app-debug.apk ومع app/build/outputs/apk/debug/app-debug.apk
+- minSdkVersion: 24 | targetSdkVersion: 37 | compileSdkVersion: 37
+- الحجم: 35,282,541 بايت (~33.65 MiB)
+- وقت البناء والتحقق: 2026-12-28 08:44 UTC (تم حذف مخرج app-debug.apk السابق وتشغيل :app:assembleDebug ثم إعادة التغليف والتوقيع بالكامل)
+- البصمة (SHA-256): 0d2939e9947427803358d932ea057bccaf579d8b1b55d6d38d6500b2131b8845
+- سلامة الضغط (unzip -t): بدون أخطاء
+- المحاذاة (zipalign -c 4): ناجحة (4-byte aligned)
+- التوقيع (apksigner verify): صالح (APK Signature Scheme v2: true، CN=Android Debug, O=Android, C=US)
+- بصمة شهادة التوقيع SHA-256: f387d83c46779673b728f36d5b8235c7454e6dd0ed3c15f75261e4eada14d796
+- بصمة شهادة التوقيع SHA-1: 41896fc66621a565d1e2e23f5129a745d22e83b6
 
-ملاحظة بخصوص الملف الأقدم:
-- LAMMA_AI_JADEED.apk في جذر المشروع هو نسخة أقدم (34,603,646 بايت، بُنيت الساعة 08:14:11 UTC قبل إصلاح جذر المصادقة).
-- لم يتم حذف أو استبدال أي ملف سابق.
-
-ملاحظة بخصوص مستكشف الملفات:
-- مستكشف الكود داخل المتصفح قد يُخفي الملفات الثنائية الكبيرة (.apk) تلقائياً، ولذلك وُجد هذا الملف النصي ليظهر المجلد بوضوح.
-- للحصول على ملف APK على جهازك: صدّر المشروع كملف ZIP أو استخدم قائمة تنزيل APK في المنصة، ثم ستجد الملف داخل ASSA_APK/LAMMA_AI_AUTH_FIXED.apk.
+ملاحظة التحديث:
+- تم حذف ASSA_APK/V1APK.apk فقط واستبداله بالبناء الجديد ASSA_APK/V2.apk.
+- لم يتم تعديل ملفات المصدر أو قواعد البيانات أو Firebase أو Cloudflare أو النسخ الاحتياطية (.backups، backups، FINAL_RELEASE).
+- للحصول على V2.apk على جهازك: صدّر المشروع كملف ZIP من قائمة الإعدادات في AI Studio أو استخدم خيار تنزيل APK في المنصة.

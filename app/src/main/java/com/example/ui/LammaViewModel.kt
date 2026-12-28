@@ -87,6 +87,7 @@ enum class AppTab(val route: String) {
     AUTOMATIONS("automations"),
     EXECUTIVE_DASHBOARD("executive_dashboard"),
     SECURITY_AUDIT("security_audit"),
+    VIDEO_STUDIO("video_studio"),
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

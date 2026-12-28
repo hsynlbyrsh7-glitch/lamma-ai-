@@ -200,13 +200,13 @@ fun AgentDetailScreen(
             "analyst" -> list.add(
                 AgentToolAction("تقارير الأداء والنتائج", "مؤشرات الجودة والأخطاء والتنفيذ", Icons.Filled.Analytics, LammaSuccessNeon) {
                     if (isOwner) onOpenTab(AppTab.OWNER_REPORTS)
-                    else onShowMessage("تقارير النظام مخصصة لحساب المالك المعتمد.")
+                    else onShowMessage("تقارير النظام مخصصة لحساب الصانع المعتمد.")
                 }
             )
             "orchestrator" -> list.add(
-                AgentToolAction("عقل المالك • المحرك الموحد", "تشغيل خطط 10 مراحل وتوزيع المهام", Icons.Filled.Hub, LammaMagentaGlow) {
+                AgentToolAction("عقل الصانع • المحرك الموحد", "تشغيل خطط 10 مراحل وتوزيع المهام", Icons.Filled.Hub, LammaMagentaGlow) {
                     if (isOwner) onOpenTab(AppTab.OWNER_BRAIN)
-                    else onShowMessage("مركز عقل المالك مخصص لحساب المالك المعتمد.")
+                    else onShowMessage("مركز عقل الصانع مخصص لحساب الصانع المعتمد.")
                 }
             )
         }

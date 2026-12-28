@@ -290,7 +290,7 @@ fun SocialCenterScreen(
                     ) {
                         Icon(Icons.Filled.Security, contentDescription = null, tint = LammaWarningAmber, modifier = Modifier.size(48.dp))
                         Spacer(Modifier.height(10.dp))
-                        Text("إدارة ربط الحسابات متاحة للمالك المعتمد فقط", style = MaterialTheme.typography.titleMedium.copy(color = LammaTextPrimary))
+                        Text("إدارة ربط الحسابات متاحة للصانع المعتمد فقط", style = MaterialTheme.typography.titleMedium.copy(color = LammaTextPrimary))
                         Spacer(Modifier.height(6.dp))
                         Text("يمكنك استخدام فريق الوكلاء واستوديو التصميم والفيديو وتجهيز المسودات بحرية.", style = MaterialTheme.typography.bodySmall.copy(color = LammaTextSecondary))
                         Spacer(Modifier.height(12.dp))

@@ -4,6 +4,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -202,7 +203,8 @@ class AdminStatusDiagnosticsTest {
             }
         }
 
-        composeRule.onNodeWithText("مالك معتمد • owner").assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_creator_verified_badge").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("صانع ✓ توثيق • owner").assertIsDisplayed()
     }
 
     @Test
@@ -246,7 +248,7 @@ class AdminStatusDiagnosticsTest {
             }
         }
 
-        composeRule.onNodeWithText("تعذر التحقق من صلاحية المالك (UNAVAILABLE)").assertIsDisplayed()
+        composeRule.onNodeWithText("تعذر التحقق من صلاحية الصانع (UNAVAILABLE)").assertIsDisplayed()
         composeRule.onNodeWithTag("owner_brain_retry_button").performClick()
         assertTrue(retryCalled)
     }

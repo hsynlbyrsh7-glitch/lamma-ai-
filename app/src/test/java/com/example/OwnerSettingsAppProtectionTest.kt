@@ -61,7 +61,7 @@ class OwnerSettingsAppProtectionTest {
         composeRule.setContent {
             LammaAiTheme {
                 OwnerSettingsScreen(
-                    displayName = "المالك",
+                    displayName = "الصانع",
                     email = "owner@example.com",
                     photoUrl = null,
                     isOwner = true,

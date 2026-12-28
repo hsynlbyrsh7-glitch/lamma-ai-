@@ -8,6 +8,10 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -55,6 +59,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -122,6 +127,9 @@ import com.example.ui.screens.SmartMarketingScreen
 import com.example.ui.screens.SmartToolsGatewayScreen
 import com.example.ui.screens.SmartTranslatorScreen
 import com.example.ui.screens.SocialPermissionsScreen
+import com.example.ui.screens.LammaIntroExperience
+import com.example.ui.screens.VideoStudioScreen
+import com.example.ui.VideoStudioViewModel
 import com.example.ui.theme.LammaAiTheme
 import com.example.ui.theme.LammaDeepObsidian
 import com.example.ui.theme.LammaDeepPurpleContainer
@@ -192,6 +200,7 @@ private fun LammaRootApp(
     val scope = rememberCoroutineScope()
     val credentialManager = remember { CredentialManager.create(context) }
     var authState by remember { mutableStateOf<AuthSessionState>(AuthSessionState.Restoring) }
+    var showIntro by rememberSaveable { mutableStateOf(true) }
 
     // Keep root auth state synced strictly with live FirebaseAuth.currentUser after sign-in/restore completes.
     DisposableEffect(Unit) {
@@ -233,7 +242,8 @@ private fun LammaRootApp(
         )
     }
 
-    when (val state = authState) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        when (val state = authState) {
         AuthSessionState.Restoring -> {
             AuthSessionLoadingGate(label = "جاري استعادة جلسة Firebase Auth بأمان...")
         }
@@ -316,6 +326,16 @@ private fun LammaRootApp(
                 }
             }
         }
+        }
+
+        AnimatedVisibility(
+            visible = showIntro,
+            exit = fadeOut(animationSpec = tween(durationMillis = 420)) +
+                scaleOut(animationSpec = tween(durationMillis = 420), targetScale = 1.06f),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            LammaIntroExperience(onFinished = { showIntro = false })
+        }
     }
 }
 
@@ -394,6 +414,10 @@ private fun AuthenticatedLammaShell(
                 )
             }
         }
+    )
+
+    val videoStudioVm: VideoStudioViewModel = viewModel(
+        key = "video_studio_${currentUser.uid}",
     )
 
     val activeTab by viewModel.activeTab.collectAsStateWithLifecycle()
@@ -938,7 +962,7 @@ private fun AuthenticatedLammaShell(
                                 onDismissProposal = { platformVm.dismissOwnerProposal() },
                                 onCancelTask = { id -> platformVm.cancelTask(context, id) },
                                 onScheduleTestTask = {
-                                    platformVm.scheduleQuickReminder(context, "فحص صحة LAMMA AI", "مهمة فحص خلفية مجدولة من عقل المالك", 15L)
+                                    platformVm.scheduleQuickReminder(context, "فحص صحة LAMMA AI", "مهمة فحص خلفية مجدولة من عقل الصانع", 15L)
                                 },
                                 universalState = universalState,
                                 onRunUniversalCommand = { cmd ->
@@ -1190,6 +1214,12 @@ private fun AuthenticatedLammaShell(
                                     },
                                 )
                             }
+
+                            AppTab.VIDEO_STUDIO -> VideoStudioScreen(
+                                vm = videoStudioVm,
+                                onBack = { viewModel.selectTab(AppTab.HOME) },
+                                onShowMessage = { msg -> viewModel.postMessage(msg) },
+                            )
 
                             AppTab.SETTINGS -> {
                                 var isProbingAppCheck by remember { mutableStateOf(false) }

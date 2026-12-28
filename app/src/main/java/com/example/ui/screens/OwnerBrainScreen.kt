@@ -75,6 +75,7 @@ import com.example.data.OwnerActionType
 import com.example.data.OwnerCommandProposal
 import com.example.data.TaskStatus
 import com.example.data.UniversalExecutionState
+import com.example.ui.components.CreatorVerifiedBadge
 import com.example.ui.components.NeonGlassCard
 import com.example.ui.theme.LammaCyanPulse
 import com.example.ui.theme.LammaDeepPurpleContainer
@@ -139,9 +140,9 @@ fun OwnerBrainScreen(
             )
             Spacer(Modifier.height(12.dp))
             Text(
-                if (hasError) "تعذر التحقق من صلاحية المالك (${adminStatus.errorCode ?: "ERROR"})"
-                else if (!adminStatus.checked || adminStatus.isRefreshing) "جاري التحقق من صلاحية المالك..."
-                else "منطقة محظورة — حساب المالك المعتمد فقط",
+                if (hasError) "تعذر التحقق من صلاحية الصانع (${adminStatus.errorCode ?: "ERROR"})"
+                else if (!adminStatus.checked || adminStatus.isRefreshing) "جاري التحقق من صلاحية الصانع..."
+                else "منطقة محظورة — حساب الصانع المعتمد فقط",
                 style = MaterialTheme.typography.titleLarge.copy(color = if (hasError) LammaErrorNeon else LammaWarningAmber),
             )
             Spacer(Modifier.height(8.dp))
@@ -203,8 +204,14 @@ fun OwnerBrainScreen(
         item {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(Icons.Filled.AdminPanelSettings, contentDescription = null, tint = LammaMagentaGlow, modifier = Modifier.size(34.dp))
-                Column {
-                    Text("عقل المالك • OWNER BRAIN", style = MaterialTheme.typography.headlineSmall.copy(color = LammaTextPrimary))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text("عقل الصانع", style = MaterialTheme.typography.headlineSmall.copy(color = LammaTextPrimary))
+                        CreatorVerifiedBadge(compact = true)
+                    }
                     Text("المركز الرئيسي للتحكم والتنفيذ الموحد V2.2 (محمي بـ admins/{uid}).", style = MaterialTheme.typography.bodySmall.copy(color = LammaSoftLavender))
                 }
             }
@@ -280,7 +287,7 @@ fun OwnerBrainScreen(
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("حالة النظام والخدمات والاتصالات", style = MaterialTheme.typography.titleSmall.copy(color = LammaMagentaGlow, fontWeight = FontWeight.Bold))
                     Text("• Firebase Auth (Google) + App Check: نشط", style = MaterialTheme.typography.bodySmall.copy(color = LammaSuccessNeon))
-                    Text("• Firestore Zero-Trust Rules: اعتماد المالك عبر admins/{uid} فقط (دون تعديل القواعد)", style = MaterialTheme.typography.bodySmall.copy(color = LammaSuccessNeon))
+                    Text("• Firestore Zero-Trust Rules: اعتماد الصانع عبر admins/{uid} فقط (دون تعديل القواعد)", style = MaterialTheme.typography.bodySmall.copy(color = LammaSuccessNeon))
                     Text("• Firebase AI Logic (Gemini): نشط (بدون مفاتيح في APK)", style = MaterialTheme.typography.bodySmall.copy(color = LammaSuccessNeon))
                     Text("• محرك التنفيذ الموحد (10 مراحل) + فريق 9 وكلاء + WorkManager: جاهز", style = MaterialTheme.typography.bodySmall.copy(color = LammaCyanPulse))
                     Text("• Storage / Cloud Functions / توليد الصور والفيديو / OAuth خارجي: غير مفعّل (يتطلب Blaze/إعداد خارجي)", style = MaterialTheme.typography.bodySmall.copy(color = LammaWarningAmber))
@@ -296,7 +303,7 @@ fun OwnerBrainScreen(
         item {
             NeonGlassCard(borderColor = LammaNeonPurple.copy(alpha = 0.7f), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("وحدة أوامر المالك ومحرك التنفيذ الموحد", style = MaterialTheme.typography.titleSmall.copy(color = LammaTextPrimary, fontWeight = FontWeight.Bold))
+                    Text("وحدة أوامر الصانع ومحرك التنفيذ الموحد", style = MaterialTheme.typography.titleSmall.copy(color = LammaTextPrimary, fontWeight = FontWeight.Bold))
                     Text(
                         "اختر «تحليل الأمر» لإجراءات التحكم المحددة باعتماد، أو «المحرك الموحد (10 مراحل)» للتخطيط وتوزيع الأدوار والتنفيذ والتحقق.",
                         style = MaterialTheme.typography.labelSmall.copy(color = LammaTextMuted),
@@ -562,7 +569,7 @@ fun OwnerBrainScreen(
             onDismissRequest = onDismissProposal,
             containerColor = LammaSurfaceElevated,
             title = {
-                Text(if (isAdvisory) "توصية استشارية فقط" else "تأكيد تنفيذ إجراء المالك")
+                Text(if (isAdvisory) "توصية استشارية فقط" else "تأكيد تنفيذ إجراء الصانع")
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

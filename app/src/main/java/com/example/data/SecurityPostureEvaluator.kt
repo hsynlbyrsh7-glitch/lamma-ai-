@@ -17,10 +17,10 @@ object SecurityPostureEvaluator {
         return listOf(
             SecurityCheckItem(
                 id = "owner_gate",
-                titleAr = "بوابة صلاحية المالك (/admins/{uid})",
+                titleAr = "بوابة صلاحية الصانع (/admins/{uid})",
                 status = if (isOwner) SecurityCheckStatus.PASS else SecurityCheckStatus.WARN,
-                detailAr = if (isOwner) "تم التحقق من حساب المالك عبر قاعدة البيانات دون تعديل القواعد."
-                else "الحساب الحالي غير مسجّل كمالك في admins/{uid}؛ الأقسام الحساسة محمية ومقفولة.",
+                detailAr = if (isOwner) "تم التحقق من حساب الصانع عبر قاعدة البيانات دون تعديل القواعد."
+                else "الحساب الحالي غير مسجّل كصانع في admins/{uid}؛ الأقسام الحساسة محمية ومقفولة.",
             ),
             SecurityCheckItem(
                 id = "app_check",
@@ -66,8 +66,8 @@ object SecurityPostureEvaluator {
                 id = "oauth_broker",
                 titleAr = "وسيط OAuth للمنصات (Cloudflare Worker)",
                 status = SecurityCheckStatus.BLOCKED,
-                detailAr = if (brokerConfigured) "تم حفظ رابط وسيط مخصص؛ تبقى موافقة النشر وتطبيقات Meta/TikTok تحت تحكم المالك."
-                else "مجهّز محلياً داخل oauth-broker/ ولم يُنشر بعد بانتظار موافقة المالك.",
+                detailAr = if (brokerConfigured) "تم حفظ رابط وسيط مخصص؛ تبقى موافقة النشر وتطبيقات Meta/TikTok تحت تحكم الصانع."
+                else "مجهّز محلياً داخل oauth-broker/ ولم يُنشر بعد بانتظار موافقة الصانع.",
             ),
             SecurityCheckItem(
                 id = "no_secrets_apk",
