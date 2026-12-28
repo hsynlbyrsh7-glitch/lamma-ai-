@@ -78,6 +78,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.SafeFileSharing
+import com.example.data.video.DurationMode
+import com.example.data.video.SmartDurationEstimate
 import com.example.data.video.VideoAspectPreset
 import com.example.data.video.VideoGenProgress
 import com.example.data.video.VideoStylePreset
@@ -303,6 +305,7 @@ fun VideoStudioScreen(
                     onSelectFilter = vm::selectEngineFilter,
                     onSearchQueryChange = vm::updateEngineSearchQuery,
                     onSwitchToAvailable = vm::selectNextAvailableT2vEngine,
+                    onDurationModeChange = vm::selectDurationMode,
                     onDurationChange = vm::updateDuration,
                     onGuidanceChange = vm::updateGuidance,
                     onToggleImproveTexture = vm::toggleImproveTexture,
@@ -377,6 +380,7 @@ private fun VideoStudioGenerateTab(
     onSelectFilter: (VideoEngineFilter) -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onSwitchToAvailable: () -> Unit,
+    onDurationModeChange: (DurationMode) -> Unit,
     onDurationChange: (Float) -> Unit,
     onGuidanceChange: (Float) -> Unit,
     onToggleImproveTexture: (Boolean) -> Unit,
@@ -391,7 +395,7 @@ private fun VideoStudioGenerateTab(
     onOpenAudioTab: () -> Unit,
     onOpenReferenceEditor: () -> Unit,
 ) {
-    val activeProviderInfo = state.providers.firstOrNull { it.id == state.selectedProviderId }
+    val durationEstimate = state.smartDurationEstimate
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("video_studio_generate_list"),
         contentPadding = PaddingValues(14.dp),
@@ -546,23 +550,12 @@ private fun VideoStudioGenerateTab(
                         }
                     }
 
-                    val maxDur = activeProviderInfo?.maxDurationSec?.coerceIn(2.0f, 8.5f) ?: 5.0f
-                    val minDur = activeProviderInfo?.minDurationSec?.coerceIn(0.5f, 2.0f) ?: 1.0f
-                    val displayDur = state.durationSeconds.coerceIn(minDur, maxDur)
-                    Text(
-                        "المدة المطلوبة: ${String.format(Locale.US, "%.1f", displayDur)} ث (الحد الأقصى للمحرك المحدّد: ${activeProviderInfo?.durationLabelAr ?: "1–5 ث"})",
-                        style = MaterialTheme.typography.labelMedium.copy(color = LammaSoftLavender),
-                    )
-                    Slider(
-                        value = displayDur,
-                        onValueChange = onDurationChange,
-                        valueRange = minDur..maxDur,
-                        colors = SliderDefaults.colors(
-                            thumbColor = LammaMagentaGlow,
-                            activeTrackColor = LammaNeonPurple,
-                            inactiveTrackColor = LammaSurfaceBorder.copy(alpha = 0.35f),
-                        ),
-                        modifier = Modifier.testTag("video_duration_slider"),
+                    SmartDurationControlCard(
+                        estimate = durationEstimate,
+                        manualSliderValue = state.durationSeconds,
+                        onSelectMode = onDurationModeChange,
+                        onManualDurationChange = onDurationChange,
+                        tagPrefix = "video",
                     )
 
                     Text(
@@ -640,7 +633,13 @@ private fun VideoStudioGenerateTab(
                         ) {
                             Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = Color.White)
                             Spacer(Modifier.width(8.dp))
-                            Text("توليد الفيديو الآن (مجاني)", color = Color.White, fontWeight = FontWeight.Bold)
+                            val durLabel = SmartDurationEstimate.formatSec(durationEstimate.selectedSeconds)
+                            val modeTag = if (durationEstimate.mode == DurationMode.AUTO_SMART) "تلقائي" else "يدوي"
+                            Text(
+                                "توليد الفيديو الآن ($durLabel ث • $modeTag • مجاني)",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                            )
                         }
                     }
                 }

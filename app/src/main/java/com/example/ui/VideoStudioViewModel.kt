@@ -8,6 +8,7 @@ import com.example.data.video.ArabicMsaTtsService
 import com.example.data.video.ArabicMsaVoices
 import com.example.data.video.AudioSceneSegment
 import com.example.data.video.CustomGradioVideoProvider
+import com.example.data.video.DurationMode
 import com.example.data.video.EngineVerificationStatus
 import com.example.data.video.ExternalEndpointValidator
 import com.example.data.video.ExternalEngineConfig
@@ -17,6 +18,8 @@ import com.example.data.video.GradioSseClient
 import com.example.data.video.Ltx25ZeroGpuProvider
 import com.example.data.video.LtxDistilledZeroGpuProvider
 import com.example.data.video.ProviderHealth
+import com.example.data.video.SmartDurationEstimate
+import com.example.data.video.SmartDurationResolver
 import com.example.data.video.VideoAspectPreset
 import com.example.data.video.VideoGenProgress
 import com.example.data.video.VideoGenRequest
@@ -70,6 +73,7 @@ data class VideoStudioUiState(
     val engineSearchQuery: String = "",
     val externalEngines: List<ExternalEngineConfig> = emptyList(),
     val busyExternalEngineId: String? = null,
+    val durationMode: DurationMode = DurationMode.AUTO_SMART,
     val durationSeconds: Float = 2.0f,
     val guidanceScale: Float = 1.0f,
     val improveTexture: Boolean = true,
@@ -130,6 +134,19 @@ data class VideoStudioUiState(
         get() = finalMuxedVideoPath.takeIf { it.isNotBlank() && File(it).exists() }
             ?: rawVideoPath.takeIf { it.isNotBlank() && File(it).exists() }
             ?: ""
+
+    val activeProviderInfo: VideoProviderInfo?
+        get() = providers.firstOrNull { it.id == selectedProviderId }
+
+    val smartDurationEstimate: SmartDurationEstimate
+        get() = SmartDurationResolver.resolve(
+            prompt = prompt,
+            provider = activeProviderInfo,
+            mode = durationMode,
+            manualDurationSec = durationSeconds,
+            characterConsistencyNote = characterConsistencyNote,
+            stylePreset = selectedStylePreset,
+        )
 }
 
 class VideoStudioViewModel(
@@ -179,7 +196,22 @@ class VideoStudioViewModel(
     fun updateCharacterNote(v: String) = _uiState.update { it.copy(characterConsistencyNote = v.take(260)) }
     fun selectEngineFilter(filter: VideoEngineFilter) = _uiState.update { it.copy(engineFilter = filter) }
     fun updateEngineSearchQuery(q: String) = _uiState.update { it.copy(engineSearchQuery = q.take(60)) }
-    fun updateDuration(sec: Float) = _uiState.update { it.copy(durationSeconds = sec.coerceIn(0.5f, 8.5f)) }
+    fun selectDurationMode(mode: DurationMode) = _uiState.update { state ->
+        val syncedDuration = if (mode == DurationMode.MANUAL) {
+            state.smartDurationEstimate.selectedSeconds
+        } else {
+            state.durationSeconds
+        }
+        state.copy(durationMode = mode, durationSeconds = syncedDuration)
+    }
+    fun updateDuration(sec: Float) = _uiState.update { state ->
+        val minBound = state.activeProviderInfo?.minDurationSec ?: 0.5f
+        val maxBound = state.activeProviderInfo?.maxDurationSec ?: 10.0f
+        state.copy(
+            durationMode = DurationMode.MANUAL,
+            durationSeconds = sec.coerceIn(minBound, maxBound.coerceAtLeast(minBound)),
+        )
+    }
     fun updateGuidance(v: Float) = _uiState.update { it.copy(guidanceScale = v.coerceIn(1.0f, 5.0f)) }
     fun toggleImproveTexture(v: Boolean) = _uiState.update { it.copy(improveTexture = v) }
     fun toggleRandomizeSeed(v: Boolean) = _uiState.update { it.copy(randomizeSeed = v) }
@@ -300,18 +332,21 @@ class VideoStudioViewModel(
             return
         }
         val parsedSeed = snap.seedText.toLongOrNull() ?: 42L
+        val durationEstimate = snap.smartDurationEstimate
         val req = VideoGenRequest(
             prompt = snap.prompt.trim(),
             negativePrompt = snap.negativePrompt.trim(),
             width = snap.selectedPreset.width,
             height = snap.selectedPreset.height,
-            durationSeconds = snap.durationSeconds,
+            durationSeconds = durationEstimate.selectedSeconds,
             seed = parsedSeed,
             randomizeSeed = snap.randomizeSeed,
             guidanceScale = snap.guidanceScale,
             improveTexture = snap.improveTexture,
             stylePreset = snap.selectedStylePreset,
             characterConsistencyNote = snap.characterConsistencyNote,
+            useSmartDuration = durationEstimate.usesNativeApiAutoDuration,
+            durationMode = snap.durationMode,
         )
         val hfToken = VideoStudioStore.loadOptionalHfToken(context)
         val outDir = VideoStudioStore.mediaDir(context)
@@ -541,6 +576,7 @@ class VideoStudioViewModel(
             actualWidth = snap.lastDecodedWidth,
             actualHeight = snap.lastDecodedHeight,
             actualDurationSec = snap.lastDecodedDurationSec,
+            durationModeId = snap.durationMode.id,
         )
         val updated = VideoStudioStore.saveProject(context, project)
         _uiState.update { it.copy(savedProjects = updated) }
@@ -557,6 +593,7 @@ class VideoStudioViewModel(
                 selectedPreset = VideoAspectPreset.fromDims(project.width, project.height),
                 selectedStylePreset = VideoStylePreset.fromId(project.stylePresetId),
                 characterConsistencyNote = project.characterNote,
+                durationMode = DurationMode.fromId(project.durationModeId),
                 durationSeconds = project.durationSeconds,
                 selectedProviderId = project.videoProviderId,
                 lastVideoEngineLabel = project.videoEngineLabel,

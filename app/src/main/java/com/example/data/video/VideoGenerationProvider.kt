@@ -74,8 +74,20 @@ class VideoProviderRegistry(
 
         val errors = mutableListOf<String>()
         for (provider in ordered) {
+            val estimate = SmartDurationResolver.resolve(
+                prompt = request.prompt,
+                provider = provider.info,
+                mode = request.durationMode,
+                manualDurationSec = request.durationSeconds,
+                characterConsistencyNote = request.characterConsistencyNote,
+                stylePreset = request.stylePreset,
+            )
+            val providerRequest = request.copy(
+                durationSeconds = estimate.selectedSeconds,
+                useSmartDuration = estimate.usesNativeApiAutoDuration,
+            )
             val res = provider.generateVideo(
-                request = request,
+                request = providerRequest,
                 outputDir = outputDir,
                 hfToken = hfToken,
                 onProgress = onProgress,

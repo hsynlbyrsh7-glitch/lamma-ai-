@@ -53,10 +53,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.data.SafeFileSharing
+import com.example.data.video.DurationMode
 import com.example.data.video.EditableReferenceScene
 import com.example.data.video.ReferenceCameraPreset
 import com.example.data.video.ReferenceExpressionPreset
 import com.example.data.video.ReferenceTransitionPreset
+import com.example.data.video.SmartDurationEstimate
 import com.example.ui.ReferenceVideoUiState
 import com.example.ui.theme.LammaCyanPulse
 import com.example.ui.theme.LammaDeepObsidian
@@ -80,6 +82,7 @@ import java.util.Locale
 internal fun ReferenceEditableSceneCard(
     index: Int,
     scene: EditableReferenceScene,
+    durationEstimate: SmartDurationEstimate,
     isExpanded: Boolean,
     isGeneratingThis: Boolean,
     isAnyBusy: Boolean,
@@ -88,6 +91,7 @@ internal fun ReferenceEditableSceneCard(
     onDialogueChange: (String) -> Unit,
     onCameraPreset: (ReferenceCameraPreset) -> Unit,
     onExpressionPreset: (ReferenceExpressionPreset) -> Unit,
+    onDurationModeChange: (DurationMode) -> Unit,
     onDurationChange: (Float) -> Unit,
     onTransitionPreset: (ReferenceTransitionPreset) -> Unit,
     onGenerateScene: () -> Unit,
@@ -115,8 +119,9 @@ internal fun ReferenceEditableSceneCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
+                    val modeShort = if (durationEstimate.mode == DurationMode.AUTO_SMART) "ذكي" else "يدوي"
                     Text(
-                        "${scene.titleAr} • ${String.format(Locale.US, "%.1f", scene.durationSec)} ث",
+                        "${scene.titleAr} • ${SmartDurationEstimate.formatSec(durationEstimate.selectedSeconds)} ث ($modeShort)",
                         color = LammaTextPrimary,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
@@ -221,16 +226,13 @@ internal fun ReferenceEditableSceneCard(
                     }
                 }
 
-                Text(
-                    "تغيير مدة المشهد: ${String.format(Locale.US, "%.1f", scene.durationSec)} ث",
-                    color = LammaSoftLavender,
-                    style = MaterialTheme.typography.labelSmall,
-                )
-                Slider(
-                    value = scene.durationSec.coerceIn(1.0f, 5.0f),
-                    onValueChange = onDurationChange,
-                    valueRange = 1.0f..5.0f,
-                    colors = SliderDefaults.colors(thumbColor = LammaMagentaGlow, activeTrackColor = LammaNeonPurple),
+                SmartDurationControlCard(
+                    estimate = durationEstimate,
+                    manualSliderValue = scene.durationSec,
+                    onSelectMode = onDurationModeChange,
+                    onManualDurationChange = onDurationChange,
+                    compact = true,
+                    tagPrefix = "ref_scene_$index",
                 )
 
                 Text("تغيير الانتقالات (توجيه بصري في المشهد):", color = LammaSoftLavender, style = MaterialTheme.typography.labelSmall)
@@ -310,8 +312,9 @@ internal fun ReferenceEditableSceneCard(
                     modifier = Modifier.size(18.dp),
                 )
                 Spacer(Modifier.width(6.dp))
+                val durText = SmartDurationEstimate.formatSec(durationEstimate.selectedSeconds)
                 Text(
-                    if (scene.hasGeneratedVideo) "إعادة توليد هذا المشهد" else "توليد هذا المشهد",
+                    if (scene.hasGeneratedVideo) "إعادة توليد المشهد ($durText ث)" else "توليد المشهد ($durText ث)",
                     color = Color.White,
                     fontWeight = FontWeight.Bold,
                 )

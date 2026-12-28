@@ -67,6 +67,7 @@ data class VideoProviderInfo(
     val durationLabelAr: String = "1–5 ث",
     val fpsLabel: String = "24–30 fps",
     val supportsNativeAudio: Boolean = false,
+    val supportsNativeAutoDuration: Boolean = false,
     val requiresInputImage: Boolean = false,
     val supports1080pNative: Boolean = false,
     val supports4kNative: Boolean = false,
@@ -109,6 +110,8 @@ data class VideoGenRequest(
     val improveTexture: Boolean = true,
     val stylePreset: VideoStylePreset = VideoStylePreset.CINEMATIC,
     val characterConsistencyNote: String = "",
+    val useSmartDuration: Boolean = true,
+    val durationMode: DurationMode = DurationMode.AUTO_SMART,
 ) {
     fun effectivePrompt(): String {
         val parts = mutableListOf<String>()
@@ -270,6 +273,7 @@ data class VideoStudioProject(
     val actualWidth: Int = 0,
     val actualHeight: Int = 0,
     val actualDurationSec: Float = 0f,
+    val durationModeId: String = DurationMode.AUTO_SMART.id,
 ) {
     val activeVideoPath: String
         get() = finalMuxedVideoPath.takeIf { it.isNotBlank() } ?: rawVideoPath

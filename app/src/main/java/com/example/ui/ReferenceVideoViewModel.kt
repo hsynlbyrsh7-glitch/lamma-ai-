@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.video.DurationMode
 import com.example.data.video.EditableReferenceScene
 import com.example.data.video.ExternalEnginesStore
 import com.example.data.video.ExternalVideoProvider
@@ -17,8 +18,11 @@ import com.example.data.video.ReferenceVideoLinkResolver
 import com.example.data.video.ReferenceVideoProject
 import com.example.data.video.ReferenceVideoStitcher
 import com.example.data.video.ReferenceVideoStore
+import com.example.data.video.SmartDurationEstimate
+import com.example.data.video.SmartDurationResolver
 import com.example.data.video.VideoGenProgress
 import com.example.data.video.VideoGenRequest
+import com.example.data.video.VideoProviderInfo
 import com.example.data.video.VideoProviderRegistry
 import com.example.data.video.VideoStudioStore
 import com.example.data.video.VideoStylePreset
@@ -43,6 +47,7 @@ data class ReferenceVideoUiState(
     val isStitching: Boolean = false,
     val activeProgress: VideoGenProgress? = null,
     val selectedProviderId: String = Ltx25ZeroGpuProvider.PROVIDER_ID,
+    val selectedProviderInfo: VideoProviderInfo? = null,
     val enableFallback: Boolean = true,
     val targetWidth: Int = 704,
     val targetHeight: Int = 512,
@@ -70,9 +75,9 @@ class ReferenceVideoViewModel(
             }
         }
         syncExternalProviders(context)
-        if (!preferredProviderId.isNullOrBlank()) {
-            _uiState.update { it.copy(selectedProviderId = preferredProviderId) }
-        }
+        val targetId = if (!preferredProviderId.isNullOrBlank()) preferredProviderId else _uiState.value.selectedProviderId
+        val info = registry.findById(targetId)?.info
+        _uiState.update { it.copy(selectedProviderId = targetId, selectedProviderInfo = info) }
     }
 
     fun syncExternalProviders(context: Context) {
@@ -250,6 +255,7 @@ class ReferenceVideoViewModel(
         val scenes = ReferenceScriptSplitter.splitUserScriptToScenes(
             rawScript = snap.project.newScriptText,
             referenceScenes = snap.project.report?.scenes.orEmpty(),
+            provider = registry.findById(snap.selectedProviderId)?.info,
         )
         if (scenes.isEmpty()) {
             _uiState.update { it.copy(errorAr = "لم يتم العثور على أسطر صالحة لتقسيمها إلى مشاهد.") }
@@ -299,6 +305,42 @@ class ReferenceVideoViewModel(
 
     fun updateSceneTransition(context: Context, sceneId: String, preset: ReferenceTransitionPreset) =
         updateScene(context, sceneId) { it.copy(transitionPreset = preset) }
+
+    fun updateSceneDurationMode(context: Context, sceneId: String, mode: DurationMode) {
+        val snap = _uiState.value
+        val providerInfo = registry.findById(snap.selectedProviderId)?.info
+        updateScene(context, sceneId) { sc ->
+            if (mode == DurationMode.MANUAL) {
+                val est = SmartDurationResolver.resolve(
+                    prompt = sc.userEventText,
+                    provider = providerInfo,
+                    mode = DurationMode.AUTO_SMART,
+                    dialogueText = sc.dialogueText,
+                    characterConsistencyNote = snap.project.characterConsistencyAnchor,
+                    cameraPreset = sc.cameraPreset,
+                    transitionPreset = sc.transitionPreset,
+                )
+                sc.copy(durationMode = DurationMode.MANUAL, durationSec = est.selectedSeconds)
+            } else {
+                sc.copy(durationMode = DurationMode.AUTO_SMART)
+            }
+        }
+    }
+
+    fun estimateSceneDuration(scene: EditableReferenceScene): SmartDurationEstimate {
+        val st = _uiState.value
+        val info = st.selectedProviderInfo ?: registry.findById(st.selectedProviderId)?.info
+        return SmartDurationResolver.resolve(
+            prompt = scene.userEventText,
+            provider = info,
+            mode = scene.durationMode,
+            manualDurationSec = scene.durationSec,
+            dialogueText = scene.dialogueText,
+            characterConsistencyNote = st.project.characterConsistencyAnchor,
+            cameraPreset = scene.cameraPreset,
+            transitionPreset = scene.transitionPreset,
+        )
+    }
 
     fun removeScene(context: Context, sceneId: String) {
         updateAndPersist(context) { proj ->
@@ -372,15 +414,28 @@ class ReferenceVideoViewModel(
             characterAnchor = st.project.characterConsistencyAnchor,
             report = st.project.report,
         )
+        val providerInfo = registry.findById(st.selectedProviderId)?.info
+        val durationEstimate = SmartDurationResolver.resolve(
+            prompt = scene.userEventText,
+            provider = providerInfo,
+            mode = scene.durationMode,
+            manualDurationSec = scene.durationSec,
+            dialogueText = scene.dialogueText,
+            characterConsistencyNote = st.project.characterConsistencyAnchor,
+            cameraPreset = scene.cameraPreset,
+            transitionPreset = scene.transitionPreset,
+        )
         val req = VideoGenRequest(
             prompt = fullPrompt,
             width = st.targetWidth,
             height = st.targetHeight,
-            durationSeconds = scene.durationSec.coerceIn(1.0f, 5.0f),
+            durationSeconds = durationEstimate.selectedSeconds,
             seed = st.project.lockedSeed,
             randomizeSeed = !st.project.lockSeedForConsistency,
             stylePreset = VideoStylePreset.CINEMATIC,
             characterConsistencyNote = st.project.characterConsistencyAnchor,
+            useSmartDuration = durationEstimate.usesNativeApiAutoDuration,
+            durationMode = scene.durationMode,
         )
         val hfToken = VideoStudioStore.loadOptionalHfToken(context)
         val outDir = File(VideoStudioStore.mediaDir(context), "ref_scenes").apply { mkdirs() }

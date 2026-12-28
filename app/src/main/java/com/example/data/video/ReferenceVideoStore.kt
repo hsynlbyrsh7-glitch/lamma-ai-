@@ -113,6 +113,7 @@ object ReferenceVideoStore {
                     .put("expressionPreset", es.expressionPreset.id)
                     .put("customExpressionNote", es.customExpressionNote)
                     .put("durationSec", es.durationSec.toDouble())
+                    .put("durationMode", es.durationMode.id)
                     .put("transitionPreset", es.transitionPreset.id)
                     .put("linkedRefSceneNumber", es.linkedRefSceneNumber ?: JSONObject.NULL)
                     .put("referenceStyleGuideEn", es.referenceStyleGuideEn)
@@ -236,6 +237,7 @@ object ReferenceVideoStore {
                         expressionPreset = ReferenceExpressionPreset.fromId(e.optString("expressionPreset", "auto")),
                         customExpressionNote = e.optString("customExpressionNote", ""),
                         durationSec = e.optDouble("durationSec", 2.0).toFloat(),
+                        durationMode = DurationMode.fromId(e.optString("durationMode", DurationMode.AUTO_SMART.id)),
                         transitionPreset = ReferenceTransitionPreset.fromId(e.optString("transitionPreset", "cut")),
                         linkedRefSceneNumber = if (e.isNull("linkedRefSceneNumber")) null else e.optInt("linkedRefSceneNumber"),
                         referenceStyleGuideEn = e.optString("referenceStyleGuideEn", ""),

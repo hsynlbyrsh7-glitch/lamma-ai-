@@ -183,6 +183,7 @@ object VideoStudioStore {
             .put("actualWidth", p.actualWidth)
             .put("actualHeight", p.actualHeight)
             .put("actualDurationSec", p.actualDurationSec.toDouble())
+            .put("durationModeId", p.durationModeId)
     }
 
     internal fun parseProject(obj: JSONObject): VideoStudioProject? = runCatching {
@@ -227,6 +228,7 @@ object VideoStudioStore {
             actualWidth = obj.optInt("actualWidth", 0),
             actualHeight = obj.optInt("actualHeight", 0),
             actualDurationSec = obj.optDouble("actualDurationSec", 0.0).toFloat(),
+            durationModeId = obj.optString("durationModeId", DurationMode.AUTO_SMART.id),
         )
     }.getOrNull()
 }

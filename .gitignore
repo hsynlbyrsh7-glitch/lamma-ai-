@@ -44,3 +44,32 @@ backups/
 *.bak
 *.hprof
 *.log
+
+# Signing keys & Firebase / OAuth secrets (do not commit to GitHub)
+debug.keystore.base64
+app/google-services.json
+oauth-broker/.dev.vars
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+ASSA_APK/LAMMA_SIGNING_SECRET.txt
+GOOGLE_SERVICES_SECRET.txt
+google-services.lammaai.json
+GOOGLE_SERVICES_LAMMAAI_BASE64.txt
+
+# APK files excluded from GitHub
+*.apk
+
+# Additional secret files
+*.base64
+*SECRET*.txt
+*SIGNING*.txt
+
+# AI Studio internal files
+.aistudio/
+
+# Firebase configuration in any directory
+**/google-services*.json

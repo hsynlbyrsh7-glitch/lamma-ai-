@@ -152,11 +152,12 @@ class Ltx25ZeroGpuProvider(
         durationLabelAr = "1–5 ث",
         fpsLabel = "24 fps",
         supportsNativeAudio = true,
+        supportsNativeAutoDuration = true,
         requiresInputImage = false,
         supports1080pNative = false,
         supports4kNative = false,
         initialStatus = EngineVerificationStatus.VERIFIED_MP4,
-        lastTestNoteAr = "أُثبِت فعلياً: MP4 H.264 بدقة 768×512 @ 24fps + AAC ستيريو (2.04 ث، 354 KB، 49 إطاراً) خلال 4.6 ث.",
+        lastTestNoteAr = "أُثبِت فعلياً: MP4 H.264 بدقة 768×512 @ 24fps + AAC ستيريو (2.04 ث، 354 KB، 49 إطاراً) خلال 4.6 ث • يدعم auto_len الرسمي.",
         qualityRank = 98,
         familyKey = "ltx",
     )
@@ -174,22 +175,20 @@ class Ltx25ZeroGpuProvider(
         require(cleanPrompt.isNotEmpty()) { "أدخل وصف المشهد أولاً لتوليد الفيديو." }
         val safeW = request.width.coerceIn(512, 1536)
         val safeH = request.height.coerceIn(512, 1536)
-        val safeDuration = request.durationSeconds.coerceIn(1.0f, 5.0f)
+        val safeDuration = request.durationSeconds.coerceIn(info.minDurationSec, info.maxDurationSec)
 
         val t0 = System.currentTimeMillis()
         // Exact verified 10-parameter order from /gradio_api/info:
         // [prompt, image_path, height, width, duration_s, seed, decoder, auto_len, randomize_seed, do_enhance]
-        val dataArray = JSONArray()
-            .put(cleanPrompt)
-            .put(org.json.JSONObject.NULL) // pure T2V
-            .put(safeH.toDouble())
-            .put(safeW.toDouble())
-            .put(safeDuration.toDouble())
-            .put(request.seed.toDouble())
-            .put("conv")
-            .put(false)
-            .put(request.randomizeSeed)
-            .put(true)
+        val dataArray = buildPayload(
+            cleanPrompt = cleanPrompt,
+            width = safeW,
+            height = safeH,
+            durationSeconds = safeDuration,
+            seed = request.seed,
+            useAutoLength = request.useSmartDuration && request.durationMode == DurationMode.AUTO_SMART,
+            randomizeSeed = request.randomizeSeed,
+        )
 
         val completeJson = GradioSseClient.callGradioEndpoint(
             baseUrl = BASE_URL,
@@ -227,6 +226,26 @@ class Ltx25ZeroGpuProvider(
     }.onFailure { ex ->
         if (ex is CancellationException) throw ex
     }
+
+    internal fun buildPayload(
+        cleanPrompt: String,
+        width: Int,
+        height: Int,
+        durationSeconds: Float,
+        seed: Long,
+        useAutoLength: Boolean,
+        randomizeSeed: Boolean,
+    ): JSONArray = JSONArray()
+        .put(cleanPrompt)
+        .put(org.json.JSONObject.NULL) // pure T2V
+        .put(height.coerceIn(512, 1536).toDouble())
+        .put(width.coerceIn(512, 1536).toDouble())
+        .put(durationSeconds.coerceIn(info.minDurationSec, info.maxDurationSec).toDouble())
+        .put(seed.toDouble())
+        .put("conv")
+        .put(useAutoLength) // official LTX-2.5 Smart Duration (auto_len)
+        .put(randomizeSeed)
+        .put(true)
 
     companion object {
         const val PROVIDER_ID = "ltx_2_5_hf"

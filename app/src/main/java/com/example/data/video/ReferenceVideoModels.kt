@@ -144,6 +144,7 @@ data class EditableReferenceScene(
     val expressionPreset: ReferenceExpressionPreset = ReferenceExpressionPreset.AUTO,
     val customExpressionNote: String = "",
     val durationSec: Float = 2.0f,
+    val durationMode: DurationMode = DurationMode.AUTO_SMART,
     val transitionPreset: ReferenceTransitionPreset = ReferenceTransitionPreset.CUT,
     val linkedRefSceneNumber: Int? = null,
     val referenceStyleGuideEn: String = "",
@@ -185,6 +186,7 @@ object ReferenceScriptSplitter {
     fun splitUserScriptToScenes(
         rawScript: String,
         referenceScenes: List<ReferenceAnalyzedScene> = emptyList(),
+        provider: VideoProviderInfo? = null,
     ): List<EditableReferenceScene> {
         val cleanedBlocks = rawScript
             .replace("\r\n", "\n")
@@ -194,12 +196,24 @@ object ReferenceScriptSplitter {
 
         return cleanedBlocks.mapIndexed { idx, line ->
             val refScene = referenceScenes.getOrNull(idx)
-            val suggestedDur = refScene?.durationSec?.coerceIn(1.0f, 5.0f) ?: 2.0f
+            val estimate = SmartDurationResolver.resolve(
+                prompt = line,
+                provider = provider,
+                mode = DurationMode.AUTO_SMART,
+            )
+            val minBound = provider?.minDurationSec ?: 1.0f
+            val maxBound = provider?.maxDurationSec ?: 8.5f
+            val suggestedDur = if (refScene != null && refScene.durationSec > 0f) {
+                minOf(estimate.selectedSeconds, refScene.durationSec).coerceIn(minBound, maxBound)
+            } else {
+                estimate.selectedSeconds
+            }
             EditableReferenceScene(
                 orderIndex = idx + 1,
                 titleAr = "المشهد ${idx + 1}",
                 userEventText = line,
                 durationSec = suggestedDur,
+                durationMode = DurationMode.AUTO_SMART,
                 linkedRefSceneNumber = refScene?.sceneNumber,
                 referenceStyleGuideEn = refScene?.promptStyleGuideEn.orEmpty(),
             )

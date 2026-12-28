@@ -464,9 +464,11 @@ fun VideoStudioReferenceTab(
             // 4. Editable Per-Scene Production Cards
             if (project.editableScenes.isNotEmpty()) {
                 itemsIndexed(project.editableScenes, key = { _, s -> s.id }) { idx, scene ->
+                    val sceneEstimate = refVm.estimateSceneDuration(scene)
                     ReferenceEditableSceneCard(
                         index = idx,
                         scene = scene,
+                        durationEstimate = sceneEstimate,
                         isExpanded = state.expandedEditSceneId == scene.id,
                         isGeneratingThis = state.generatingSceneId == scene.id,
                         isAnyBusy = isAnyBusy,
@@ -475,7 +477,8 @@ fun VideoStudioReferenceTab(
                         onDialogueChange = { txt -> refVm.updateScene(context, scene.id) { it.copy(dialogueText = txt.take(300)) } },
                         onCameraPreset = { preset -> refVm.updateSceneCamera(context, scene.id, preset) },
                         onExpressionPreset = { preset -> refVm.updateSceneExpression(context, scene.id, preset) },
-                        onDurationChange = { dur -> refVm.updateScene(context, scene.id) { it.copy(durationSec = dur) } },
+                        onDurationModeChange = { mode -> refVm.updateSceneDurationMode(context, scene.id, mode) },
+                        onDurationChange = { dur -> refVm.updateScene(context, scene.id) { it.copy(durationSec = dur, durationMode = com.example.data.video.DurationMode.MANUAL) } },
                         onTransitionPreset = { tr -> refVm.updateSceneTransition(context, scene.id, tr) },
                         onGenerateScene = { refVm.generateSingleScene(context, scene.id) },
                         onDeleteScene = { refVm.removeScene(context, scene.id) },
