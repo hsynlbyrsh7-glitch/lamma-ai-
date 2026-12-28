@@ -36,13 +36,46 @@ jobs:
           java-version: "21"
           cache: gradle
 
+      - name: Pre-accept Android SDK licenses
+        run: |
+          set -euo pipefail
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=${SDK_DIR}" >> "${GITHUB_ENV}"
+          echo "ANDROID_SDK_ROOT=${SDK_DIR}" >> "${GITHUB_ENV}"
+          if command -v sdkmanager >/dev/null 2>&1; then
+            { yes || true; } | sdkmanager --sdk_root="${SDK_DIR}" --licenses > /dev/null
+          elif [ -x "${SDK_DIR}/cmdline-tools/latest/bin/sdkmanager" ]; then
+            { yes || true; } | "${SDK_DIR}/cmdline-tools/latest/bin/sdkmanager" --sdk_root="${SDK_DIR}" --licenses > /dev/null
+          fi
+          echo "Pre-accepted available Android SDK licenses in ${SDK_DIR}/licenses."
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: ""
 
-      - name: Install Android SDK 37.0 & Build-Tools 37.0.0
+      - name: Accept licenses & install Android SDK 37.0 and Build-Tools 37.0.0
         run: |
-          yes | sdkmanager --licenses > /dev/null
-          sdkmanager "${ANDROID_PLATFORM}" "${ANDROID_BUILD_TOOLS}"
+          set -euo pipefail
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(command -v sdkmanager || echo "${SDK_DIR}/cmdline-tools/latest/bin/sdkmanager")"
+          if [ ! -x "${SDKMANAGER}" ]; then
+            echo "::error::sdkmanager not found at ${SDKMANAGER}"
+            exit 1
+          fi
+
+          # Use { yes || true; } to prevent SIGPIPE (exit 141) under bash -eo pipefail
+          { yes || true; } | "${SDKMANAGER}" --sdk_root="${SDK_DIR}" --licenses > /dev/null
+          "${SDKMANAGER}" --sdk_root="${SDK_DIR}" --install "platform-tools" "${ANDROID_PLATFORM}" "${ANDROID_BUILD_TOOLS}"
+
+          # Accept any license associated with newly installed packages (e.g. preview/extension APIs)
+          { yes || true; } | "${SDKMANAGER}" --sdk_root="${SDK_DIR}" --licenses > /dev/null
+
+          if [ ! -d "${SDK_DIR}/licenses" ] || [ -z "$(ls -A "${SDK_DIR}/licenses")" ]; then
+            echo "::error::Android SDK licenses directory is missing or empty at ${SDK_DIR}/licenses"
+            exit 1
+          fi
+          echo "Android SDK licenses accepted and SDK packages installed: ${ANDROID_PLATFORM}, ${ANDROID_BUILD_TOOLS}."
 
       - name: Restore & verify signing keystore in project root
         env:
@@ -219,8 +252,8 @@ jobs:
           path: out_artifact/V3.apk
           retention-days: 14
           if-no-files-found: error
+
       - name: Clean up temporary secret files
         if: always()
         run: |
-          rm -f "${GITHUB_WORKSPACE}/debug.keystore"
-          rm -f "${GITHUB_WORKSPACE}/app/google-services.json"
+          rm -f "${GITHUB_WORKSPACE}/debug.keystore" "${GITHUB_WORKSPACE}/app/google-services.json"
