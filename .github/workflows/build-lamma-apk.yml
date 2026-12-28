@@ -219,8 +219,8 @@ jobs:
           path: out_artifact/V3.apk
           retention-days: 14
           if-no-files-found: error
-
       - name: Clean up temporary secret files
         if: always()
         run: |
-          rm -f "${GITHUB_WORKSPACE}/debug.keystore" "${GITHUB_WORKSPACE}/app/google-services.json
+          rm -f "${GITHUB_WORKSPACE}/debug.keystore"
+          rm -f "${GITHUB_WORKSPACE}/app/google-services.json"
